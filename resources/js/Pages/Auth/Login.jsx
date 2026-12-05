@@ -30,163 +30,261 @@ export default function Login({ demoAccounts = [], demoMode = true }) {
 
     return (
         <AuthLayout title="Login">
-            <div className="auth-logo mb-3">
-                <a href="/">
-                    <img src="/mazer/images/logo/logo-hotel-asri.png" alt="Hotel Asri" style={{ height: '90px', width: 'auto' }} />
+            <div className="mb-3">
+                <a href="/" className="d-inline-block">
+                    <img
+                        src="/mazer/images/logo/logo-hotel-asri.png"
+                        alt="Hotel Asri"
+                        style={{ height: '64px', width: 'auto' }}
+                    />
                 </a>
             </div>
-            <h4 className="auth-title mb-1">Masuk Sistem Hotel</h4>
-            <p className="auth-subtitle mb-4 text-muted small">Silakan masuk dengan akun Anda atau gunakan tombol Quick Login di bawah.</p>
 
-            {/* Quick Demo Login Showcase Section */}
-            {demoMode && demoAccounts.length > 0 && (
-                <div className="mb-4">
-                    <div className="d-flex align-items-center justify-content-between mb-2">
-                        <span className="small fw-bold text-uppercase text-body-secondary d-flex align-items-center gap-1" style={{ letterSpacing: '0.04em', fontSize: '0.75rem' }}>
-                            <i className="bi bi-stars text-warning fs-6"></i> 1-Click Quick Demo Login
-                        </span>
-                        <span className="badge bg-primary bg-opacity-10 text-primary border border-primary-subtle" style={{ fontSize: '0.65rem' }}>
-                            Showcase Mode
-                        </span>
-                    </div>
-                    <p className="text-muted small mb-2" style={{ fontSize: '0.8rem' }}>
-                        Pilih peran departemen hotel untuk langsung mengeksplorasi modul:
-                    </p>
-
-                    <div className="row g-2 mb-3">
-                        {demoAccounts.map(account => {
-                            const isCurrentLoading = loadingUser === account.username;
-                            return (
-                                <div key={account.username} className="col-12 col-sm-6">
-                                    <div
-                                        role="button"
-                                        tabIndex={0}
-                                        onClick={() => !isSubmitting && handleQuickLogin(account)}
-                                        onKeyDown={(e) => { if (e.key === 'Enter' && !isSubmitting) handleQuickLogin(account); }}
-                                        className={`card border shadow-sm h-100 mb-0 demo-account-card ${isCurrentLoading ? 'border-primary opacity-75' : ''}`}
-                                        style={{
-                                            cursor: isSubmitting ? 'not-allowed' : 'pointer',
-                                            backgroundColor: 'var(--bs-tertiary-bg)',
-                                        }}
-                                        title={`Klik untuk langsung masuk sebagai ${account.role} (${account.username})`}
-                                    >
-                                        <div className="card-body p-3 d-flex flex-column justify-content-between">
-                                            <div>
-                                                <div className="d-flex justify-content-between align-items-center mb-2">
-                                                    <div className={`rounded-circle d-flex align-items-center justify-content-center bg-${account.color}-subtle text-${account.color}`} style={{ width: 34, height: 34 }}>
-                                                        <i className={`bi ${account.icon} fs-5`}></i>
-                                                    </div>
-                                                    <span className={`badge bg-${account.color}-subtle text-${account.color} border border-${account.color}-subtle rounded-pill`} style={{ fontSize: '0.65rem' }}>
-                                                        {account.badge}
-                                                    </span>
-                                                </div>
-                                                <h6 className="fw-bold mb-1 text-body" style={{ fontSize: '0.9rem' }}>{account.role}</h6>
-                                                <p className="text-muted small mb-2" style={{ fontSize: '0.75rem', lineHeight: '1.3' }}>{account.desc}</p>
-                                            </div>
-
-                                            <div className="pt-2 border-top border-opacity-10 d-flex justify-content-between align-items-center mt-1">
-                                                <span className="text-secondary small font-monospace" style={{ fontSize: '0.7rem' }}>
-                                                    <code>{account.username}</code>
-                                                </span>
-                                                {isCurrentLoading ? (
-                                                    <span className="spinner-border spinner-border-sm text-primary" role="status" style={{ width: 14, height: 14 }}></span>
-                                                ) : (
-                                                    <span className={`small fw-semibold text-${account.color}`} style={{ fontSize: '0.75rem' }}>
-                                                        Masuk <i className="bi bi-arrow-right-short"></i>
-                                                    </span>
-                                                )}
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            );
-                        })}
-                    </div>
-
-                    <div className="d-flex align-items-center my-3">
-                        <hr className="flex-grow-1 my-0 text-muted" />
-                        <span className="px-3 text-muted small" style={{ fontSize: '0.75rem' }}>
-                            atau login manual
-                        </span>
-                        <hr className="flex-grow-1 my-0 text-muted" />
-                    </div>
-                </div>
-            )}
+            <h1 className="h4 fw-bold mb-1 text-body">Masuk Sistem Hotel</h1>
+            <p className="text-body-secondary small mb-4">
+                Masuk dengan akun staf atau pilih akses cepat di bawah.
+            </p>
 
             <form onSubmit={submit}>
-                <div className="form-group position-relative has-icon-left mb-3">
-                    <input
-                        type="text"
-                        className={`form-control form-control-lg${errors.username ? ' is-invalid' : ''}`}
-                        placeholder="Username"
-                        value={data.username}
-                        onChange={e => setData('username', e.target.value)}
-                        autoComplete="username"
-                        disabled={isSubmitting}
-                    />
-                    <div className="form-control-icon">
-                        <i className="bi bi-person"></i>
-                    </div>
-                    {errors.username && (
-                        <div className="invalid-feedback">{errors.username}</div>
-                    )}
-                </div>
-
-                <div className="form-group position-relative has-icon-left mb-3">
-                    <input
-                        type="password"
-                        className={`form-control form-control-lg${errors.password ? ' is-invalid' : ''}`}
-                        placeholder="Password"
-                        value={data.password}
-                        onChange={e => setData('password', e.target.value)}
-                        autoComplete="current-password"
-                        disabled={isSubmitting}
-                    />
-                    <div className="form-control-icon">
-                        <i className="bi bi-shield-lock"></i>
-                    </div>
-                    {errors.password && (
-                        <div className="invalid-feedback">{errors.password}</div>
-                    )}
-                </div>
-
-                <div className="form-check d-flex align-items-center justify-content-between mb-3">
-                    <div className="d-flex align-items-center">
+                <div className="mb-3">
+                    <label htmlFor="username" className="form-label small fw-semibold text-body mb-1">
+                        Username
+                    </label>
+                    <div className="position-relative">
+                        <span className="login-input-icon" aria-hidden="true">
+                            <i className="bi bi-person"></i>
+                        </span>
                         <input
-                            className="form-check-input me-2"
-                            type="checkbox"
-                            id="remember"
-                            checked={data.remember}
-                            onChange={e => setData('remember', e.target.checked)}
+                            id="username"
+                            type="text"
+                            className={`form-control login-input${errors.username ? ' is-invalid' : ''}`}
+                            placeholder="Masukkan username"
+                            value={data.username}
+                            onChange={e => setData('username', e.target.value)}
+                            autoComplete="username"
                             disabled={isSubmitting}
                         />
-                        <label className="form-check-label text-body-secondary small" htmlFor="remember">
-                            Ingat sesi saya
-                        </label>
                     </div>
+                    {errors.username && (
+                        <div className="invalid-feedback d-block">{errors.username}</div>
+                    )}
+                </div>
+
+                <div className="mb-3">
+                    <label htmlFor="password" className="form-label small fw-semibold text-body mb-1">
+                        Password
+                    </label>
+                    <div className="position-relative">
+                        <span className="login-input-icon" aria-hidden="true">
+                            <i className="bi bi-shield-lock"></i>
+                        </span>
+                        <input
+                            id="password"
+                            type="password"
+                            className={`form-control login-input${errors.password ? ' is-invalid' : ''}`}
+                            placeholder="Masukkan password"
+                            value={data.password}
+                            onChange={e => setData('password', e.target.value)}
+                            autoComplete="current-password"
+                            disabled={isSubmitting}
+                        />
+                    </div>
+                    {errors.password && (
+                        <div className="invalid-feedback d-block">{errors.password}</div>
+                    )}
+                </div>
+
+                <div className="form-check mb-3">
+                    <input
+                        className="form-check-input"
+                        type="checkbox"
+                        id="remember"
+                        checked={data.remember}
+                        onChange={e => setData('remember', e.target.checked)}
+                        disabled={isSubmitting}
+                    />
+                    <label className="form-check-label text-body-secondary small" htmlFor="remember">
+                        Ingat sesi saya
+                    </label>
                 </div>
 
                 <button
                     type="submit"
-                    className="btn btn-primary btn-block btn-lg shadow-sm w-100"
+                    className="btn btn-primary w-100 fw-semibold login-submit-btn"
                     disabled={isSubmitting}
                 >
-                    {isSubmitting ? (
-                        <span><span className="spinner-border spinner-border-sm me-2" role="status"></span>Memproses...</span>
+                    {processing ? (
+                        <span className="d-inline-flex align-items-center justify-content-center gap-2">
+                            <span className="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
+                            <span>Memproses...</span>
+                        </span>
                     ) : (
-                        <span><i className="bi bi-box-arrow-in-right me-2"></i>Log in Manual</span>
+                        <span>Masuk</span>
                     )}
                 </button>
             </form>
 
+            {demoMode && demoAccounts.length > 0 && (
+                <div className="mt-4">
+                    <div className="d-flex align-items-center gap-2 mb-2">
+                        <hr className="flex-grow-1 my-0 opacity-25" />
+                        <span className="text-body-secondary" style={{ fontSize: '0.75rem' }}>
+                            Atau masuk cepat
+                        </span>
+                        <hr className="flex-grow-1 my-0 opacity-25" />
+                    </div>
+
+                    <div className="quick-login-grid">
+                        {demoAccounts.map(account => {
+                            const isCurrentLoading = loadingUser === account.username;
+                            return (
+                                <button
+                                    key={account.username}
+                                    type="button"
+                                    onClick={() => !isSubmitting && handleQuickLogin(account)}
+                                    disabled={isSubmitting}
+                                    className={`quick-login-btn${isCurrentLoading ? ' is-loading' : ''}`}
+                                    title={`${account.role} - ${account.desc} (${account.username})`}
+                                    aria-label={`Masuk cepat sebagai ${account.role}`}
+                                >
+                                    <span className="quick-login-icon" aria-hidden="true">
+                                        <i className={`bi ${account.icon}`}></i>
+                                    </span>
+                                    <span className="quick-login-meta">
+                                        <span className="quick-login-role">{account.role}</span>
+                                        <span className="quick-login-user">{account.username}</span>
+                                    </span>
+                                    <span className="quick-login-trail" aria-hidden="true">
+                                        {isCurrentLoading ? (
+                                            <span className="spinner-border spinner-border-sm text-primary" role="status"></span>
+                                        ) : (
+                                            <i className="bi bi-arrow-right-short"></i>
+                                        )}
+                                    </span>
+                                </button>
+                            );
+                        })}
+                    </div>
+                </div>
+            )}
+
             <style>{`
-                .demo-account-card {
-                    transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+                .login-input {
+                    padding-left: 2.35rem;
+                    padding-top: 0.55rem;
+                    padding-bottom: 0.55rem;
+                    border-radius: 0.5rem;
+                    font-size: 0.925rem;
                 }
-                .demo-account-card:hover {
-                    transform: translateY(-2px);
-                    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08) !important;
-                    border-color: var(--bs-primary) !important;
+                .login-input-icon {
+                    position: absolute;
+                    left: 0.85rem;
+                    top: 50%;
+                    transform: translateY(-50%);
+                    color: var(--bs-secondary-color);
+                    pointer-events: none;
+                    font-size: 0.95rem;
+                    line-height: 1;
+                    z-index: 4;
+                }
+                .login-submit-btn {
+                    border-radius: 0.5rem;
+                    padding: 0.6rem 1rem;
+                    font-size: 0.95rem;
+                    transition: transform 0.14s ease, box-shadow 0.14s ease;
+                }
+                .login-submit-btn:active:not(:disabled) {
+                    transform: scale(0.98);
+                }
+                .quick-login-grid {
+                    display: grid;
+                    grid-template-columns: repeat(2, minmax(0, 1fr));
+                    gap: 0.5rem;
+                }
+                @media (max-width: 420px) {
+                    .quick-login-grid {
+                        grid-template-columns: 1fr;
+                    }
+                }
+                .quick-login-btn {
+                    display: flex;
+                    align-items: center;
+                    gap: 0.55rem;
+                    width: 100%;
+                    padding: 0.48rem 0.65rem;
+                    border-radius: 0.5rem;
+                    border: 1px solid var(--bs-border-color);
+                    background-color: var(--bs-tertiary-bg);
+                    color: var(--bs-body-color);
+                    text-align: left;
+                    cursor: pointer;
+                    transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.12s ease;
+                }
+                .quick-login-btn:hover:not(:disabled) {
+                    border-color: var(--bs-primary);
+                    background-color: var(--bs-body-bg);
+                }
+                .quick-login-btn:active:not(:disabled) {
+                    transform: scale(0.98);
+                }
+                .quick-login-btn:focus-visible {
+                    outline: 2px solid var(--bs-primary);
+                    outline-offset: 2px;
+                }
+                .quick-login-btn:disabled {
+                    opacity: 0.65;
+                    cursor: not-allowed;
+                }
+                .quick-login-btn.is-loading {
+                    border-color: var(--bs-primary);
+                }
+                .quick-login-icon {
+                    width: 28px;
+                    height: 28px;
+                    flex-shrink: 0;
+                    border-radius: 0.375rem;
+                    display: inline-flex;
+                    align-items: center;
+                    justify-content: center;
+                    background-color: rgba(var(--bs-primary-rgb), 0.1);
+                    color: var(--bs-primary);
+                    font-size: 0.85rem;
+                }
+                .quick-login-meta {
+                    display: flex;
+                    flex-direction: column;
+                    min-width: 0;
+                    flex: 1;
+                    line-height: 1.2;
+                }
+                .quick-login-role {
+                    font-size: 0.8rem;
+                    font-weight: 600;
+                    color: var(--bs-body-color);
+                    white-space: nowrap;
+                    overflow: hidden;
+                    text-overflow: ellipsis;
+                }
+                .quick-login-user {
+                    font-size: 0.7rem;
+                    color: var(--bs-secondary-color);
+                    font-family: var(--bs-font-monospace);
+                    white-space: nowrap;
+                    overflow: hidden;
+                    text-overflow: ellipsis;
+                }
+                .quick-login-trail {
+                    flex-shrink: 0;
+                    color: var(--bs-secondary-color);
+                    font-size: 1rem;
+                    line-height: 1;
+                    opacity: 0.55;
+                    transition: opacity 0.15s ease, transform 0.15s ease, color 0.15s ease;
+                }
+                .quick-login-btn:hover:not(:disabled) .quick-login-trail {
+                    opacity: 1;
+                    color: var(--bs-primary);
+                    transform: translateX(2px);
                 }
             `}</style>
         </AuthLayout>
