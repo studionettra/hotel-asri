@@ -1,4 +1,4 @@
-name: Deploy Hotel Asri to Hostdata
+name: Build Production Branch
 
 on:
   push:
@@ -6,18 +6,23 @@ on:
       - main
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 concurrency:
-  group: deploy-production
+  group: build-production-branch
   cancel-in-progress: false
 
 jobs:
-  build-and-deploy:
-    name: Build Assets & Deploy via SSH
+  build-production:
+    name: Build Vite Assets & Push production Branch
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout repository
+      - name: Checkout main
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
@@ -32,96 +37,17 @@ jobs:
           rm -f public/hot
           test -f public/build/manifest.json
 
-      - name: Package release archive
+      - name: Commit & push build to production branch
         run: |
-          tar \
-            --exclude='.git' \
-            --exclude='.github' \
-            --exclude='.agents' \
-            --exclude='node_modules' \
-            --exclude='vendor' \
-            --exclude='tests' \
-            --exclude='.env' \
-            --exclude='.env.backup' \
-            --exclude='.env.production' \
-            --exclude='public/hot' \
-            --exclude='public/storage' \
-            --exclude='storage/*.key' \
-            --exclude='storage/logs/*' \
-            --exclude='storage/framework/cache/data/*' \
-            --exclude='storage/framework/sessions/*' \
-            --exclude='storage/framework/views/*' \
-            --exclude='database/*.sqlite*' \
-            -czf /tmp/hotel-asri-release.tar.gz .
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
-      - name: Deploy to Hostdata via SSH
-        env:
-          SSH_HOST: ${{ secrets.SSH_HOST }}
-          SSH_USER: ${{ secrets.SSH_USER }}
-          SSH_PORT: ${{ secrets.SSH_PORT }}
-          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
-          DEPLOY_PATH: ${{ secrets.DEPLOY_PATH }}
-        run: |
-          set -euo pipefail
+          git checkout -B deploy-production
+          rm -f public/hot
+          git add -f public/build
 
-          if [ -z "$SSH_HOST" ] || [ -z "$SSH_USER" ] || [ -z "$SSH_PRIVATE_KEY" ] || [ -z "$DEPLOY_PATH" ]; then
-            echo "Missing required secrets: SSH_HOST, SSH_USER, SSH_PRIVATE_KEY, DEPLOY_PATH"
-            exit 1
+          if ! git diff --cached --quiet; then
+            git commit -m "build(production): release ${GITHUB_SHA::7}"
           fi
 
-          PORT="${SSH_PORT:-22}"
-          mkdir -p ~/.ssh
-          chmod 700 ~/.ssh
-
-          printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/deploy_key
-          chmod 600 ~/.ssh/deploy_key
-          trap 'rm -f ~/.ssh/deploy_key /tmp/hotel-asri-release.tar.gz' EXIT
-
-          ssh-keyscan -p "$PORT" -H "$SSH_HOST" >> ~/.ssh/known_hosts 2>/dev/null || true
-
-          scp -i ~/.ssh/deploy_key -P "$PORT" -o StrictHostKeyChecking=accept-new \
-            /tmp/hotel-asri-release.tar.gz \
-            "$SSH_USER@$SSH_HOST:~/hotel-asri-release.tar.gz"
-
-          ssh -i ~/.ssh/deploy_key -p "$PORT" -o StrictHostKeyChecking=accept-new \
-            "$SSH_USER@$SSH_HOST" bash -s -- "$DEPLOY_PATH" <<'EOF'
-            set -euo pipefail
-            APP_DIR="$1"
-
-            mkdir -p "$APP_DIR"
-            cd "$APP_DIR"
-
-            mkdir -p \
-              storage/app/public \
-              storage/framework/cache/data \
-              storage/framework/sessions \
-              storage/framework/views \
-              storage/logs \
-              bootstrap/cache
-
-            HAS_ENV=0
-            if [ -f .env ] && [ -f artisan ]; then
-              HAS_ENV=1
-              php artisan down --retry=60 || true
-            fi
-
-            # Hapus direktori kode lama agar file yang dihapus di repo ikut bersih (kecuali .env, storage, vendor)
-            rm -rf app config database resources routes public/build
-            tar -xzf ~/hotel-asri-release.tar.gz -C "$APP_DIR"
-            rm -f ~/hotel-asri-release.tar.gz
-
-            chmod -R 775 storage bootstrap/cache
-
-            COMPOSER_BIN="$(command -v composer || echo /usr/local/bin/composer)"
-            php -d memory_limit=512M "$COMPOSER_BIN" install --no-dev --optimize-autoloader --no-interaction
-
-            if [ "$HAS_ENV" -eq 1 ]; then
-              php artisan migrate --force
-              php artisan optimize:clear
-              php artisan permission:cache-reset || true
-              php artisan optimize
-              php artisan up
-            else
-              echo "WARNING: .env belum ada di $APP_DIR. Buat .env lalu jalankan key:generate, migrate, dan optimize."
-            fi
-          EOF
+          git push origin deploy-production:production --force
