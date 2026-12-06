@@ -2,6 +2,7 @@ import { router } from '@inertiajs/react';
 import { useState } from 'react';
 import AppLayout from '@/Layouts/AppLayout';
 import DatePicker from '@/Components/DatePicker';
+import StatCard from '@/Components/StatCard';
 
 // Sama dengan halaman Ketersediaan: status housekeeping ditampilkan sebagai titik warna
 const STATUS_CONFIG = {
@@ -24,30 +25,13 @@ const labelStyle = { fontSize: '0.7rem', letterSpacing: '0.06em' };
 
 // StatusDot dihapus karena akan diganti dengan desain pill terintegrasi di bagian bawah
 
-function StatCard({ title, value, sub, color = 'primary', icon = 'bi-graph-up', cols = 'col-12 col-sm-6 col-xl-3' }) {
-    return (
-        <div className={cols}>
-            <div className="card border-0 shadow-sm h-100 text-center">
-                <div className="card-body p-4 d-flex flex-column align-items-center justify-content-center">
-                    <div className={`bg-${color}-subtle text-${color} rounded-circle d-inline-flex align-items-center justify-content-center mb-3 flex-shrink-0`} style={{ width: 56, height: 56 }}>
-                        <i className={`bi ${icon} fs-3`}></i>
-                    </div>
-                    <div className="text-uppercase fw-semibold text-body-secondary mb-2" style={labelStyle}>{title}</div>
-                    <h4 className="mb-0 fw-bold">{value}</h4>
-                    {sub && <div className="text-body-secondary mt-2" style={{ fontSize: '0.75rem' }}>{sub}</div>}
-                </div>
-            </div>
-        </div>
-    );
-}
-
 function SectionCard({ title, icon, children }) {
     return (
         <div className="card border-0 shadow-sm mb-4">
             <div className="card-body p-4">
                 <div className="d-flex align-items-center gap-3 mb-4 pb-3 border-bottom border-secondary-subtle">
-                    <div className="bg-primary-subtle text-primary rounded-3 d-flex align-items-center justify-content-center flex-shrink-0" style={{ width: 40, height: 40 }}>
-                        <i className={`bi ${icon} fs-5`}></i>
+                    <div className="icon-badge icon-badge-primary rounded-3" style={{ width: 40, height: 40 }}>
+                        <i className={`bi ${icon}`} style={{ fontSize: '1.15rem' }}></i>
                     </div>
                     <h5 className="mb-0 fw-bold">{title}</h5>
                 </div>

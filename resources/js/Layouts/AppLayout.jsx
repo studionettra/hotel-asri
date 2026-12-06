@@ -70,7 +70,7 @@ export default function AppLayout({ children, title, breadcrumbs = [] }) {
                     <header>
                         <nav className="navbar navbar-expand navbar-light navbar-top">
                             <div className="container-fluid">
-                                <a href="#" className="burger-btn d-block d-xl-none" onClick={(e) => { e.preventDefault(); setIsSidebarActive(!isSidebarActive); }}>
+                                <a href="#" className="burger-btn d-inline-flex align-items-center justify-content-center d-xl-none" onClick={(e) => { e.preventDefault(); setIsSidebarActive(!isSidebarActive); }}>
                                     <i className="bi bi-justify fs-3"></i>
                                 </a>
 
@@ -82,8 +82,8 @@ export default function AppLayout({ children, title, breadcrumbs = [] }) {
                                 <div className="collapse navbar-collapse" id="navbarSupportedContent">
                                     <ul className="navbar-nav ms-auto mb-lg-0">
                                         <li className="nav-item dropdown me-3">
-                                            <a className="nav-link active dropdown-toggle text-gray-600" href="#" data-bs-toggle="dropdown" data-bs-display="static" aria-expanded="false">
-                                                <i className='bi bi-bell bi-sub fs-4'></i>
+                                            <a className="nav-link active dropdown-toggle text-gray-600 d-inline-flex align-items-center" href="#" data-bs-toggle="dropdown" data-bs-display="static" aria-expanded="false">
+                                                <i className="bi bi-bell fs-4"></i>
                                                 {auth?.notifications?.length > 0 && (
                                                     <span className="badge badge-notification bg-danger">{auth.notifications.length}</span>
                                                 )}

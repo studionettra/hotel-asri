@@ -39,8 +39,8 @@ function StatCard({ label, value, color, icon }) {
                         <div className="fs-3 fw-bold lh-1 mb-2">{value}</div>
                         <div className="text-uppercase fw-semibold text-body-secondary" style={{ fontSize: '0.7rem', letterSpacing: '0.06em' }}>{label}</div>
                     </div>
-                    <div className={`bg-${color}-subtle text-${color} rounded-3 d-flex align-items-center justify-content-center flex-shrink-0`} style={{ width: 48, height: 48 }}>
-                        <i className={`bi ${icon} fs-4`}></i>
+                    <div className={`icon-badge icon-badge-${color} rounded-3`} style={{ width: 48, height: 48 }}>
+                        <i className={`bi ${icon}`} style={{ fontSize: '1.35rem' }}></i>
                     </div>
                 </div>
             </div>
@@ -316,8 +316,8 @@ export default function Index({ floors, filters, summary }) {
                 floors.map(floor => (
                     <div key={floor.id} className="mb-5">
                         <div className="d-flex align-items-center gap-3 mb-3">
-                            <div className="bg-primary-subtle text-primary rounded-3 d-flex align-items-center justify-content-center flex-shrink-0" style={{ width: 40, height: 40 }}>
-                                <i className="bi bi-layers-fill fs-5"></i>
+                            <div className="icon-badge icon-badge-primary rounded-3" style={{ width: 40, height: 40 }}>
+                                <i className="bi bi-layers-fill" style={{ fontSize: '1.15rem' }}></i>
                             </div>
                             <div>
                                 <h5 className="mb-0 fw-bold">Lantai {floor.floor_number}</h5>
@@ -374,8 +374,8 @@ export default function Index({ floors, filters, summary }) {
                     <div className="position-fixed bottom-0 start-0 end-0 bg-body border-top p-3 z-3" style={{ boxShadow: '0 -0.5rem 1.5rem rgba(0, 0, 0, 0.08)' }}>
                         <div className="container-fluid d-flex flex-wrap justify-content-between align-items-center gap-3">
                             <div className="d-flex align-items-center gap-3">
-                                <div className="bg-primary-subtle text-primary rounded-circle d-flex align-items-center justify-content-center flex-shrink-0" style={{ width: 48, height: 48 }}>
-                                    <i className="bi bi-cart-fill fs-5"></i>
+                                <div className="icon-badge icon-badge-primary rounded-circle" style={{ width: 48, height: 48 }}>
+                                    <i className="bi bi-cart-fill" style={{ fontSize: '1.25rem' }}></i>
                                 </div>
                                 <div>
                                     <div className="fw-bold">{selectedRooms.length} Kamar Terpilih</div>

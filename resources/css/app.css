@@ -1,1 +1,161 @@
-/* Mazer CSS loaded via public/mazer/ in blade template */
+/* Mazer CSS loaded via public/dist/ in blade template.
+   Global icon alignment, sizing, and icon-background polish overrides. */
+
+/* 1. Override Mazer's hardcoded .bi { width: 1rem; height: 1rem } and
+      body .bi:before { vertical-align: sub }, which caused icons larger than
+      1rem to overflow and shift downward inside centered containers & buttons. */
+.bi,
+html[data-bs-theme="dark"] .bi {
+    width: auto;
+    height: auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+    vertical-align: -0.125em;
+    flex-shrink: 0;
+}
+
+body .bi::before,
+body [class^="bi-"]::before,
+body [class*=" bi-"]::before,
+html[data-bs-theme="dark"] .bi::before,
+html[data-bs-theme="dark"] [class^="bi-"]::before,
+html[data-bs-theme="dark"] [class*=" bi-"]::before {
+    display: block;
+    line-height: 1;
+    vertical-align: middle;
+}
+
+/* Remove baseline offset inside centered flex/icon containers and icon-only buttons */
+.d-flex > .bi,
+.d-inline-flex > .bi,
+.btn-icon > .bi,
+.icon-badge > .bi,
+.notification-icon > .bi,
+.quick-login-icon > .bi,
+.login-input-icon > .bi,
+.btn > .bi:only-child {
+    vertical-align: middle;
+}
+
+/* Align sidebar icons consistently in a clean vertical column */
+.sidebar-wrapper .menu .sidebar-link i {
+    width: 1.35rem;
+    justify-content: center;
+}
+
+.sidebar-wrapper .menu .sidebar-link i::before {
+    vertical-align: middle;
+}
+
+/* Replace Mazer's legacy -moz-middle-with-baseline on notification icon circles */
+.navbar-top .notification-icon,
+html[data-bs-theme="dark"] .navbar-top .notification-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.navbar-top .notification-icon i,
+html[data-bs-theme="dark"] .navbar-top .notification-icon i {
+    vertical-align: middle;
+    font-size: 1.125rem;
+    line-height: 1;
+}
+
+/* Consistent alignment for icon-only action buttons */
+.btn-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+}
+
+/* 2. Unified Icon Badge Containers: centered glyph, crisp hairline border,
+      and accessible icon-to-background contrast across Light & Dark themes. */
+.icon-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    line-height: 1;
+    border: 1px solid transparent;
+}
+
+.icon-badge > .bi {
+    line-height: 1;
+}
+
+.icon-badge-primary {
+    background-color: rgba(67, 94, 190, 0.12);
+    color: #435ebe;
+    border-color: rgba(67, 94, 190, 0.2);
+}
+
+.icon-badge-success {
+    background-color: rgba(25, 135, 84, 0.12);
+    color: #157347;
+    border-color: rgba(25, 135, 84, 0.22);
+}
+
+.icon-badge-info {
+    background-color: rgba(14, 165, 233, 0.13);
+    color: #0369a1;
+    border-color: rgba(14, 165, 233, 0.24);
+}
+
+.icon-badge-warning {
+    background-color: rgba(245, 158, 11, 0.14);
+    color: #b45309;
+    border-color: rgba(245, 158, 11, 0.26);
+}
+
+.icon-badge-danger {
+    background-color: rgba(220, 53, 69, 0.12);
+    color: #c82333;
+    border-color: rgba(220, 53, 69, 0.22);
+}
+
+.icon-badge-secondary {
+    background-color: rgba(108, 117, 125, 0.12);
+    color: #495057;
+    border-color: rgba(108, 117, 125, 0.22);
+}
+
+html[data-bs-theme="dark"] .icon-badge-primary {
+    background-color: rgba(99, 125, 224, 0.18);
+    color: #8ea4f0;
+    border-color: rgba(142, 164, 240, 0.24);
+}
+
+html[data-bs-theme="dark"] .icon-badge-success {
+    background-color: rgba(52, 211, 153, 0.16);
+    color: #5ddab4;
+    border-color: rgba(93, 218, 180, 0.24);
+}
+
+html[data-bs-theme="dark"] .icon-badge-info {
+    background-color: rgba(56, 189, 248, 0.16);
+    color: #57caeb;
+    border-color: rgba(87, 202, 235, 0.24);
+}
+
+html[data-bs-theme="dark"] .icon-badge-warning {
+    background-color: rgba(251, 191, 36, 0.16);
+    color: #fbbf24;
+    border-color: rgba(251, 191, 36, 0.26);
+}
+
+html[data-bs-theme="dark"] .icon-badge-danger {
+    background-color: rgba(248, 113, 113, 0.16);
+    color: #ff7976;
+    border-color: rgba(255, 121, 118, 0.24);
+}
+
+html[data-bs-theme="dark"] .icon-badge-secondary {
+    background-color: rgba(148, 163, 184, 0.16);
+    color: #cbd5e1;
+    border-color: rgba(148, 163, 184, 0.24);
+}

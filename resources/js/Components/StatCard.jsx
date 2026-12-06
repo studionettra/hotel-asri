@@ -5,8 +5,11 @@ export default function StatCard({ title, value, sub, color = 'primary', icon = 
         <div className={cols}>
             <div className="card border-0 shadow-sm h-100 text-center">
                 <div className="card-body p-4 d-flex flex-column align-items-center justify-content-center">
-                    <div className={`bg-${color}-subtle text-${color} rounded-circle d-inline-flex align-items-center justify-content-center mb-3 flex-shrink-0`} style={{ width: 56, height: 56 }}>
-                        <i className={`bi ${icon} fs-3`}></i>
+                    <div
+                        className={`icon-badge icon-badge-${color} rounded-circle mb-3`}
+                        style={{ width: 54, height: 54 }}
+                    >
+                        <i className={`bi ${icon}`} style={{ fontSize: '1.45rem' }}></i>
                     </div>
                     <div className="text-uppercase fw-semibold text-body-secondary mb-2" style={labelStyle}>{title}</div>
                     <h4 className="mb-0 fw-bold">{value}</h4>

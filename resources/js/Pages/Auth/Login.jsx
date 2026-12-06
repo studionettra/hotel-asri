@@ -181,6 +181,9 @@ export default function Login({ demoAccounts = [], demoMode = true }) {
                     left: 0.85rem;
                     top: 50%;
                     transform: translateY(-50%);
+                    display: inline-flex;
+                    align-items: center;
+                    justify-content: center;
                     color: var(--bs-secondary-color);
                     pointer-events: none;
                     font-size: 0.95rem;
@@ -246,9 +249,11 @@ export default function Login({ demoAccounts = [], demoMode = true }) {
                     display: inline-flex;
                     align-items: center;
                     justify-content: center;
-                    background-color: rgba(var(--bs-primary-rgb), 0.1);
+                    background-color: rgba(var(--bs-primary-rgb), 0.12);
+                    border: 1px solid rgba(var(--bs-primary-rgb), 0.18);
                     color: var(--bs-primary);
                     font-size: 0.85rem;
+                    line-height: 1;
                 }
                 .quick-login-meta {
                     display: flex;
