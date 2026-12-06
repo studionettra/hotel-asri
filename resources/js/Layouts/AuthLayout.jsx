@@ -9,12 +9,12 @@ export default function AuthLayout({ children, title }) {
             <div id="auth" style={{ minHeight: '100dvh', height: 'auto' }}>
                 <div className="row g-0" style={{ minHeight: '100dvh' }}>
                     <div
-                        className="col-lg-5 col-12 d-flex align-items-center justify-content-center"
+                        className="col-lg-5 col-12 d-flex flex-column justify-content-center"
                         style={{ minHeight: '100dvh', overflowY: 'auto' }}
                     >
                         <div
                             id="auth-left"
-                            className="w-100 mx-auto"
+                            className="w-100 mx-auto my-auto"
                             style={{ maxWidth: '440px', padding: '2rem 1.75rem' }}
                         >
                             {children}
