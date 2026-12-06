@@ -6,12 +6,12 @@ use App\Models\FnbOrder;
 use App\Models\HousekeepingTask;
 use App\Models\LaundryItem;
 use App\Models\Payment;
+use App\Models\PoolMaintenanceLog;
 use App\Models\Reservation;
 use App\Models\Room;
-use App\Models\PoolMaintenanceLog;
 use Carbon\Carbon;
-use Inertia\Inertia;
 use Illuminate\Http\Request;
+use Inertia\Inertia;
 
 class DashboardController extends Controller
 {
@@ -19,56 +19,62 @@ class DashboardController extends Controller
     {
         $user = $request->user();
         $permissions = $user->getAllPermissions()->pluck('name')->toArray();
-        
+
         $data = [];
         $today = Carbon::today();
-        
+
         // --- Admin Data ---
-        // Assumption: only Administrator role has access to all these views, 
-        // we can check if they have 'user.view' as a proxy for Admin, or just check multiple.
-        if (in_array('user.view', $permissions) && in_array('dashboard.view', $permissions)) { 
+        if (in_array('user.view', $permissions, true) && in_array('dashboard.view', $permissions, true)) {
             $data['admin'] = [
-                'occupancy_rate' => $this->getOccupancyRate(),
-                'revenue_today' => Payment::whereDate('created_at', $today)->sum('amount'),
-                'active_guests' => Reservation::where('status', 'checked_in')->sum('adults') + Reservation::where('status', 'checked_in')->sum('children'),
-                'available_rooms' => Room::where('status', 'vc')->count(),
+                'occupancy_rate'   => $this->getOccupancyRate(),
+                'revenue_today'    => $this->getNetPaymentForDate($today),
+                'active_guests'    => Reservation::where('status', 'checked_in')->sum('adults') + Reservation::where('status', 'checked_in')->sum('children'),
+                'available_rooms'  => Room::where('status', 'vc')->count(),
                 'new_reservations' => Reservation::whereDate('created_at', $today)->count(),
-                'ooo_rooms' => Room::whereIn('status', ['ooo', 'oos'])->count(),
-                'revenue_trend' => $this->getRevenueTrend(),
-                'occupancy_trend' => $this->getOccupancyTrend(),
+                'ooo_rooms'        => Room::whereIn('status', ['ooo', 'oos'])->count(),
+                'revenue_trend'    => $this->getRevenueTrend(),
+                'occupancy_trend'  => $this->getOccupancyTrend(),
             ];
         }
 
         // --- FO Data ---
-        if (in_array('reservation.view', $permissions)) {
+        if (in_array('reservation.view', $permissions, true)) {
             $data['fo'] = [
-                'todays_arrivals' => Reservation::whereDate('check_in_date', $today)->where('status', 'confirmed')->count(),
-                'todays_departures' => Reservation::whereDate('check_out_date', $today)->where('status', 'checked_in')->count(),
-                'available_rooms' => Room::whereIn('status', ['vc', 'vd'])->count(),
+                'todays_arrivals'     => Reservation::whereDate('check_in_date', $today)->where('status', 'confirmed')->count(),
+                'todays_departures'   => Reservation::whereDate('check_out_date', $today)->where('status', 'checked_in')->count(),
+                'available_rooms'     => Room::whereIn('status', ['vc', 'vd'])->count(),
                 'active_reservations' => Reservation::whereIn('status', ['checked_in', 'confirmed'])->count(),
-                'arrival_list' => Reservation::with(['guest', 'roomType', 'room'])->whereDate('check_in_date', $today)->where('status', 'confirmed')->get(),
-                'departure_list' => Reservation::with(['guest', 'room', 'roomType'])->whereDate('check_out_date', '<=', $today)->where('status', 'checked_in')->get(),
+                'arrival_list'        => Reservation::with(['guest', 'roomType', 'room'])
+                    ->whereDate('check_in_date', $today)
+                    ->where('status', 'confirmed')
+                    ->get(),
+                'departure_list'      => Reservation::with(['guest', 'room', 'roomType', 'checkIn.guestFolio'])
+                    ->whereDate('check_out_date', '<=', $today)
+                    ->where('status', 'checked_in')
+                    ->get(),
             ];
         }
 
         // --- Housekeeping Data ---
-        if (in_array('housekeeping.view', $permissions)) {
+        if (in_array('housekeeping.view', $permissions, true)) {
             $data['hk'] = [
-                'vacant_dirty' => Room::where('status', 'vd')->count(),
-                'occupied_dirty' => Room::where('status', 'od')->count(),
-                'pending_laundry' => LaundryItem::whereIn('status', ['received', 'processing'])->count(),
-                'cleaning_tasks' => HousekeepingTask::whereIn('status', ['pending', 'assigned', 'in_progress'])->count(),
-                'pool_maintenance_due' => PoolMaintenanceLog::whereDate('scheduled_at', '<=', $today)->where('status', 'pending')->count(),
+                'vacant_dirty'         => Room::where('status', 'vd')->count(),
+                'occupied_dirty'       => Room::where('status', 'od')->count(),
+                'pending_laundry'      => LaundryItem::whereIn('status', ['received', 'processing'])->count(),
+                'cleaning_tasks'       => HousekeepingTask::whereIn('status', ['pending', 'assigned', 'in_progress'])->count(),
+                'pool_maintenance_due' => PoolMaintenanceLog::whereDate('scheduled_at', '<=', $today)
+                    ->where('status', 'scheduled')
+                    ->count(),
             ];
         }
 
         // --- F&B Data ---
-        if (in_array('fnb.view', $permissions)) {
+        if (in_array('fnb.view', $permissions, true)) {
             $data['fnb'] = [
-                'active_orders' => FnbOrder::whereIn('status', ['pending', 'preparing', 'served'])->count(),
+                'active_orders'       => FnbOrder::whereIn('status', ['pending', 'preparing', 'served'])->count(),
                 'room_service_orders' => FnbOrder::where('order_type', 'room_service')->whereIn('status', ['pending', 'preparing', 'served'])->count(),
-                'restaurant_orders' => FnbOrder::where('order_type', 'dine_in')->whereIn('status', ['pending', 'preparing', 'served'])->count(),
-                'revenue_today' => FnbOrder::whereDate('created_at', $today)->sum('total'),
+                'restaurant_orders'   => FnbOrder::where('order_type', 'dine_in')->whereIn('status', ['pending', 'preparing', 'served'])->count(),
+                'revenue_today'       => FnbOrder::whereDate('created_at', $today)->where('status', '!=', 'cancelled')->sum('total'),
             ];
         }
 
@@ -77,28 +83,42 @@ class DashboardController extends Controller
         ]);
     }
 
-    private function getOccupancyRate()
+    private function getNetPaymentForDate(Carbon $date): float
+    {
+        $inflow = Payment::whereDate('payment_date', $date)
+            ->whereIn('payment_type', ['deposit', 'payment'])
+            ->sum('amount');
+
+        $refunds = Payment::whereDate('payment_date', $date)
+            ->where('payment_type', 'refund')
+            ->sum('amount');
+
+        return (float) ($inflow - $refunds);
+    }
+
+    private function getOccupancyRate(): float
     {
         $totalRooms = Room::count();
-        if ($totalRooms == 0) return 0;
-        
+        if ($totalRooms === 0) {
+            return 0;
+        }
+
         $occupied = Room::whereIn('status', ['oc', 'od'])->count();
         return round(($occupied / $totalRooms) * 100, 1);
     }
 
-    private function getRevenueTrend()
+    private function getRevenueTrend(): array
     {
         $trend = ['categories' => [], 'data' => []];
         for ($i = 6; $i >= 0; $i--) {
             $date = Carbon::today()->subDays($i);
-            $total = Payment::whereDate('created_at', $date)->sum('amount');
             $trend['categories'][] = $date->format('M d');
-            $trend['data'][] = (float) $total;
+            $trend['data'][]       = $this->getNetPaymentForDate($date);
         }
         return $trend;
     }
 
-    private function getOccupancyTrend()
+    private function getOccupancyTrend(): array
     {
         $trend = ['categories' => [], 'data' => []];
         $totalRooms = Room::count();
@@ -108,10 +128,10 @@ class DashboardController extends Controller
                 ->whereDate('check_out_date', '>', $date)
                 ->whereIn('status', ['checked_in', 'checked_out'])
                 ->count();
-            
+
             $rate = $totalRooms > 0 ? round(($occupied / $totalRooms) * 100, 1) : 0;
             $trend['categories'][] = $date->format('M d');
-            $trend['data'][] = $rate;
+            $trend['data'][]       = $rate;
         }
         return $trend;
     }

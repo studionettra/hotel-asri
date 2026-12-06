@@ -64,10 +64,15 @@ class Reservation extends Model
 
     public static function generateCode(): string
     {
-        $prefix = 'RES';
-        $date   = now()->format('Ymd');
-        $last   = static::where('reservation_code', 'like', "{$prefix}{$date}%")->count();
+        $prefix = 'RES' . now()->format('Ymd');
+        $last = static::withTrashed()
+            ->where('reservation_code', 'like', "{$prefix}%")
+            ->orderByDesc('reservation_code')
+            ->lockForUpdate()
+            ->value('reservation_code');
 
-        return $prefix . $date . str_pad($last + 1, 4, '0', STR_PAD_LEFT);
+        $seq = $last ? ((int) substr($last, strlen($prefix))) + 1 : 1;
+
+        return $prefix . str_pad($seq, 4, '0', STR_PAD_LEFT);
     }
 }

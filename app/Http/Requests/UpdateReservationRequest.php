@@ -15,6 +15,11 @@ class UpdateReservationRequest extends FormRequest
 
     public function rules(): array
     {
+        $guestId = $this->input('guest_id');
+        if (! $guestId && $this->input('guest.id_number')) {
+            $guestId = \App\Models\Guest::where('id_number', $this->input('guest.id_number'))->value('id');
+        }
+
         return [
             'guest_id'        => ['nullable', 'exists:guests,id'],
             'guest'           => ['required_without:guest_id', 'array'],
@@ -29,7 +34,7 @@ class UpdateReservationRequest extends FormRequest
             'guest.gender'    => ['nullable', 'in:male,female'],
             'guest.profession' => ['nullable', 'string'],
             'guest.company'    => ['nullable', 'string'],
-            'guest.member_card_no' => ['nullable', 'string'],
+            'guest.member_card_no' => ['nullable', 'string', Rule::unique('guests', 'member_card_no')->ignore($guestId)],
 
             'room_type_id'    => ['required', 'exists:room_types,id'],
             'check_in_date'   => ['required', 'date'],

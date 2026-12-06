@@ -22,11 +22,17 @@ class Booking extends Model
     public static function generateCode()
     {
         $prefix = 'BK-' . date('Ymd') . '-';
-        $last = self::where('booking_code', 'like', $prefix . '%')->orderBy('id', 'desc')->first();
+        $last = self::withTrashed()
+            ->where('booking_code', 'like', $prefix . '%')
+            ->orderByDesc('booking_code')
+            ->lockForUpdate()
+            ->value('booking_code');
+
         if (! $last) {
             return $prefix . '001';
         }
-        $lastCode = (int) substr($last->booking_code, -3);
+
+        $lastCode = (int) substr($last, strlen($prefix));
         return $prefix . str_pad($lastCode + 1, 3, '0', STR_PAD_LEFT);
     }
 }

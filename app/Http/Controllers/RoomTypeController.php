@@ -31,8 +31,12 @@ class RoomTypeController extends Controller
 
     public function destroy(RoomType $roomType)
     {
-        if ($roomType->rooms()->exists()) {
+        if ($roomType->rooms()->withTrashed()->exists()) {
             return back()->with('error', 'Tipe kamar tidak dapat dihapus karena masih memiliki kamar.');
+        }
+
+        if ($roomType->reservations()->whereIn('status', ['pending', 'confirmed', 'checked_in'])->exists()) {
+            return back()->with('error', 'Tipe kamar tidak dapat dihapus karena masih memiliki reservasi aktif.');
         }
 
         $roomType->delete();

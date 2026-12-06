@@ -6,6 +6,7 @@ use App\Models\PoolMaintenanceLog;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 
 class PoolMaintenanceController extends Controller
@@ -34,7 +35,7 @@ class PoolMaintenanceController extends Controller
             'ph_level'         => ['nullable', 'numeric', 'min:0', 'max:14'],
             'chlorine_level'   => ['nullable', 'numeric', 'min:0'],
             'temperature'      => ['nullable', 'numeric'],
-            'assigned_to'      => ['nullable', 'exists:users,id'],
+            'assigned_to'      => ['nullable', Rule::exists('users', 'id')->whereNull('deleted_at')],
             'findings'         => ['nullable', 'string'],
             'action_taken'     => ['nullable', 'string'],
         ]);
@@ -57,15 +58,24 @@ class PoolMaintenanceController extends Controller
             'temperature'    => ['nullable', 'numeric'],
             'findings'       => ['nullable', 'string'],
             'action_taken'   => ['nullable', 'string'],
-            'assigned_to'    => ['nullable', 'exists:users,id'],
+            'assigned_to'    => ['nullable', Rule::exists('users', 'id')->whereNull('deleted_at')],
         ]);
 
         $now = now();
-        if ($validated['status'] === 'in_progress' && !$poolMaintenanceLog->started_at) {
-            $validated['started_at'] = $now;
-        }
-        if ($validated['status'] === 'completed' && !$poolMaintenanceLog->completed_at) {
-            $validated['completed_at'] = $now;
+        if ($validated['status'] === 'scheduled') {
+            $validated['started_at'] = null;
+            $validated['completed_at'] = null;
+        } elseif ($validated['status'] === 'in_progress') {
+            if (! $poolMaintenanceLog->started_at) {
+                $validated['started_at'] = $now;
+            }
+            $validated['completed_at'] = null;
+        } elseif ($validated['status'] === 'completed') {
+            if (! $poolMaintenanceLog->completed_at) {
+                $validated['completed_at'] = $now;
+            }
+        } else {
+            $validated['completed_at'] = null;
         }
 
         $poolMaintenanceLog->update($validated);

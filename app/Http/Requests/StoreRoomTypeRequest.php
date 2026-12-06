@@ -17,7 +17,7 @@ class StoreRoomTypeRequest extends FormRequest
         $id = $this->route('roomType')?->id;
 
         return [
-            'code'         => ['required', 'string', 'max:10', Rule::unique('room_types', 'code')->ignore($id)->whereNull('deleted_at')],
+            'code'         => ['required', 'string', 'max:10', Rule::unique('room_types', 'code')->ignore($id)],
             'name'         => ['required', 'string', 'max:100'],
             'description'  => ['nullable', 'string'],
             'facilities'   => ['nullable', 'array'],

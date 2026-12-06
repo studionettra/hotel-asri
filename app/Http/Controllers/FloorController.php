@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreFloorRequest;
-use App\Http\Requests\UpdateFloorRequest;
 use App\Models\Floor;
 use Inertia\Inertia;
 
@@ -32,8 +31,8 @@ class FloorController extends Controller
 
     public function destroy(Floor $floor)
     {
-        if ($floor->rooms()->exists()) {
-            return back()->with('error', 'Lantai tidak dapat dihapus karena masih memiliki kamar.');
+        if ($floor->rooms()->withTrashed()->exists()) {
+            return back()->with('error', 'Lantai tidak dapat dihapus karena masih memiliki data kamar.');
         }
 
         $floor->delete();

@@ -23,7 +23,7 @@ use Illuminate\Support\Facades\Route;
 
 require __DIR__.'/auth.php';
 
-Route::middleware(['auth'])->group(function () {
+Route::middleware(['auth', 'active'])->group(function () {
     Route::get('/', fn () => redirect()->route('dashboard'));
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
     
@@ -139,7 +139,7 @@ Route::middleware(['auth'])->group(function () {
         return \App\Models\Guest::orderBy('full_name')
             ->get(['id', 'full_name', 'id_number'])
             ->map(fn ($g) => ['id' => $g->id, 'text' => "{$g->full_name} ({$g->id_number})"]);
-    })->name('ajax.guests');
+    })->middleware('permission:guest.view|reservation.view|fnb.create|laundry.create')->name('ajax.guests');
 
     // Check-In
     Route::middleware('permission:checkin.create')->group(function () {
@@ -168,7 +168,8 @@ Route::middleware(['auth'])->group(function () {
     // Housekeeping Tasks
     Route::middleware('permission:housekeeping.view')->group(function () {
         // Room Status Update
-        Route::put('/rooms/{room}/status', [\App\Http\Controllers\RoomStatusController::class, 'update'])->name('rooms.status.update');
+        Route::put('/rooms/{room}/status', [\App\Http\Controllers\RoomStatusController::class, 'update'])
+            ->middleware('permission:housekeeping.update|room.update')->name('rooms.status.update');
 
         Route::get('/housekeeping/tasks', [HousekeepingTaskController::class, 'index'])->name('housekeeping.tasks.index');
         Route::post('/housekeeping/tasks', [HousekeepingTaskController::class, 'store'])
@@ -180,21 +181,27 @@ Route::middleware(['auth'])->group(function () {
 
         // Lost and Found
         Route::get('/housekeeping/lost-and-found', [\App\Http\Controllers\LostAndFoundController::class, 'index'])->name('housekeeping.lost-and-found.index');
-        Route::post('/housekeeping/lost-and-found', [\App\Http\Controllers\LostAndFoundController::class, 'store'])->name('housekeeping.lost-and-found.store');
-        Route::put('/housekeeping/lost-and-found/{lostAndFound}', [\App\Http\Controllers\LostAndFoundController::class, 'update'])->name('housekeeping.lost-and-found.update');
+        Route::post('/housekeeping/lost-and-found', [\App\Http\Controllers\LostAndFoundController::class, 'store'])
+            ->middleware('permission:housekeeping.create')->name('housekeeping.lost-and-found.store');
+        Route::put('/housekeeping/lost-and-found/{lostAndFound}', [\App\Http\Controllers\LostAndFoundController::class, 'update'])
+            ->middleware('permission:housekeeping.update')->name('housekeeping.lost-and-found.update');
 
         // Guest Loans
         Route::get('/housekeeping/guest-loans', [\App\Http\Controllers\GuestLoanController::class, 'index'])->name('housekeeping.guest-loans.index');
-        Route::post('/housekeeping/guest-loans', [\App\Http\Controllers\GuestLoanController::class, 'store'])->name('housekeeping.guest-loans.store');
-        Route::put('/housekeeping/guest-loans/{guestLoan}', [\App\Http\Controllers\GuestLoanController::class, 'update'])->name('housekeeping.guest-loans.update');
+        Route::post('/housekeeping/guest-loans', [\App\Http\Controllers\GuestLoanController::class, 'store'])
+            ->middleware('permission:housekeeping.create')->name('housekeeping.guest-loans.store');
+        Route::put('/housekeeping/guest-loans/{guestLoan}', [\App\Http\Controllers\GuestLoanController::class, 'update'])
+            ->middleware('permission:housekeeping.update')->name('housekeeping.guest-loans.update');
 
         // Control Sheets
         Route::get('/housekeeping/control-sheets', [\App\Http\Controllers\HousekeepingControlSheetController::class, 'index'])->name('housekeeping.control-sheets.index');
-        Route::post('/housekeeping/control-sheets', [\App\Http\Controllers\HousekeepingControlSheetController::class, 'store'])->name('housekeeping.control-sheets.store');
+        Route::post('/housekeeping/control-sheets', [\App\Http\Controllers\HousekeepingControlSheetController::class, 'store'])
+            ->middleware('permission:housekeeping.create')->name('housekeeping.control-sheets.store');
         
         // Housekeeping Charges
         Route::get('/housekeeping/charges', [\App\Http\Controllers\HousekeepingChargeController::class, 'index'])->name('housekeeping.charges.index');
-        Route::post('/housekeeping/charges', [\App\Http\Controllers\HousekeepingChargeController::class, 'store'])->name('housekeeping.charges.store');
+        Route::post('/housekeeping/charges', [\App\Http\Controllers\HousekeepingChargeController::class, 'store'])
+            ->middleware('permission:housekeeping.create')->name('housekeeping.charges.store');
     });
 
     // Laundry

@@ -2,14 +2,18 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\CheckIn;
 use App\Models\FnbOrder;
 use App\Models\FnbOrderItem;
+use App\Models\Guest;
+use App\Models\GuestFolio;
 use App\Models\MenuItem;
 use App\Models\Room;
-use App\Models\Guest;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 
 class FnbOrderController extends Controller
@@ -42,13 +46,20 @@ class FnbOrderController extends Controller
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'order_type'   => ['required', 'in:dine_in,room_service,takeaway'],
-            'guest_id'     => ['nullable', 'exists:guests,id'],
-            'room_id'      => ['nullable', 'exists:rooms,id'],
-            'table_number' => ['nullable', 'string', 'max:20'],
-            'notes'        => ['nullable', 'string'],
-            'items'        => ['required', 'array', 'min:1'],
-            'items.*.menu_item_id' => ['required', 'exists:menu_items,id'],
+            'order_type'           => ['required', 'in:dine_in,room_service,takeaway'],
+            'guest_id'             => ['nullable', Rule::exists('guests', 'id')->whereNull('deleted_at')],
+            'room_id'              => [
+                'nullable',
+                Rule::requiredIf(fn () => $request->input('order_type') === 'room_service'),
+                Rule::exists('rooms', 'id')->whereNull('deleted_at'),
+            ],
+            'table_number'         => ['nullable', 'string', 'max:20'],
+            'notes'                => ['nullable', 'string'],
+            'items'                => ['required', 'array', 'min:1'],
+            'items.*.menu_item_id' => [
+                'required',
+                Rule::exists('menu_items', 'id')->whereNull('deleted_at')->where('is_available', true),
+            ],
             'items.*.quantity'     => ['required', 'integer', 'min:1'],
             'items.*.notes'        => ['nullable', 'string'],
         ]);
@@ -66,11 +77,12 @@ class FnbOrderController extends Controller
             ]);
 
             foreach ($validated['items'] as $item) {
-                $menuItem = MenuItem::find($item['menu_item_id']);
+                $menuItem = MenuItem::findOrFail($item['menu_item_id']);
                 $subtotal = $menuItem->price * $item['quantity'];
                 FnbOrderItem::create([
                     'order_id'     => $order->id,
                     'menu_item_id' => $item['menu_item_id'],
+                    'item_name'    => $menuItem->name,
                     'quantity'     => $item['quantity'],
                     'unit_price'   => $menuItem->price,
                     'subtotal'     => $subtotal,
@@ -80,7 +92,7 @@ class FnbOrderController extends Controller
 
             $order->recalculate();
 
-            if (!Auth::user()->hasRole('F&B Service') && !Auth::user()->hasRole('Administrator')) {
+            if (! Auth::user()->hasRole('F&B Service') && ! Auth::user()->hasRole('Administrator')) {
                 $fnbUsers = \App\Models\User::permission('fnb.view')->get();
                 \Illuminate\Support\Facades\Notification::send($fnbUsers, new \App\Notifications\FnbOrderRequested($order));
             }
@@ -103,18 +115,72 @@ class FnbOrderController extends Controller
             'payment_method' => ['nullable', 'in:cash,debit_card,credit_card,transfer,room_charge'],
         ]);
 
-        if ($validated['status'] === 'completed' && !$fnbOrder->paid_at) {
-            $validated['paid_at'] = now();
-        }
+        DB::transaction(function () use ($validated, $fnbOrder) {
+            $order = FnbOrder::lockForUpdate()->findOrFail($fnbOrder->id);
+            $oldStatus = $order->status;
+            $alreadyRoomCharged = $order->payment_method === 'room_charge' && $order->paid_at !== null;
 
-        $oldStatus = $fnbOrder->status;
-        $fnbOrder->update($validated);
+            if ($validated['status'] === 'completed') {
+                $method = $validated['payment_method'] ?? $order->payment_method;
+                if (! $method) {
+                    throw ValidationException::withMessages([
+                        'payment_method' => 'Metode pembayaran wajib dipilih saat menyelesaikan pesanan.',
+                    ]);
+                }
 
-        if ($oldStatus !== $validated['status'] && in_array($validated['status'], ['served', 'completed'])) {
-            if ($fnbOrder->createdBy) {
-                $fnbOrder->createdBy->notify(new \App\Notifications\FnbOrderCompleted($fnbOrder));
+                if ($method === 'room_charge' && ! $alreadyRoomCharged) {
+                    if (! $order->room_id) {
+                        throw ValidationException::withMessages([
+                            'payment_method' => 'Tagih ke Kamar hanya berlaku untuk pesanan yang terhubung ke kamar.',
+                        ]);
+                    }
+
+                    $checkIn = CheckIn::with('guestFolio')
+                        ->where('room_id', $order->room_id)
+                        ->whereDoesntHave('checkOut')
+                        ->first();
+
+                    if (! $checkIn || ! $checkIn->guestFolio) {
+                        throw ValidationException::withMessages([
+                            'payment_method' => 'Kamar ini tidak memiliki tamu yang sedang check-in / Folio aktif.',
+                        ]);
+                    }
+
+                    $folio = GuestFolio::lockForUpdate()->findOrFail($checkIn->guestFolio->id);
+                    if ($folio->status !== 'open') {
+                        throw ValidationException::withMessages([
+                            'payment_method' => 'Folio kamar sudah ditutup.',
+                        ]);
+                    }
+
+                    $folio->charges()->create([
+                        'charge_type'    => 'fnb',
+                        'description'    => "F&B Order: {$order->order_number}",
+                        'quantity'       => 1,
+                        'unit_price'     => $order->total,
+                        'amount'         => $order->total,
+                        'charge_date'    => now()->toDateString(),
+                        'reference_type' => FnbOrder::class,
+                        'reference_id'   => $order->id,
+                        'created_by'     => Auth::id(),
+                    ]);
+                    $folio->recalculate();
+                }
+
+                $validated['payment_method'] = $method;
+                if (! $order->paid_at) {
+                    $validated['paid_at'] = now();
+                }
             }
-        }
+
+            $order->update($validated);
+
+            if ($oldStatus !== $validated['status'] && in_array($validated['status'], ['served', 'completed'], true)) {
+                if ($order->createdBy) {
+                    $order->createdBy->notify(new \App\Notifications\FnbOrderCompleted($order));
+                }
+            }
+        });
 
         return back()->with('success', 'Status pesanan diperbarui.');
     }

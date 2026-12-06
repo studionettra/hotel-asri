@@ -38,6 +38,13 @@ class RoomController extends Controller
 
     public function destroy(Room $room)
     {
+        $hasActiveCheckIn = $room->checkIns()->whereDoesntHave('checkOut')->exists();
+        $hasActiveReservation = $room->reservations()->whereIn('status', ['pending', 'confirmed', 'checked_in'])->exists();
+
+        if ($hasActiveCheckIn || $hasActiveReservation) {
+            return back()->with('error', 'Kamar tidak dapat dihapus karena sedang digunakan atau memiliki reservasi aktif.');
+        }
+
         $room->delete();
 
         return back()->with('success', 'Kamar berhasil dihapus.');

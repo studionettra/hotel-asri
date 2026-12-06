@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\HotelSetting;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 
 class SettingsController extends Controller
@@ -17,14 +18,17 @@ class SettingsController extends Controller
 
     public function update(Request $request)
     {
-        $request->validate([
-            'settings'       => ['required', 'array'],
-            'settings.*.key' => ['required', 'string', 'exists:hotel_settings,key'],
+        $validated = $request->validate([
+            'settings'         => ['required', 'array'],
+            'settings.*.key'   => ['required', 'string', 'exists:hotel_settings,key'],
+            'settings.*.value' => ['nullable', 'string'],
         ]);
 
-        foreach ($request->input('settings') as $item) {
-            HotelSetting::set($item['key'], $item['value'] ?? '');
-        }
+        DB::transaction(function () use ($validated) {
+            foreach ($validated['settings'] as $item) {
+                HotelSetting::set($item['key'], $item['value'] ?? '');
+            }
+        });
 
         return back()->with('success', 'Pengaturan berhasil disimpan.');
     }

@@ -22,10 +22,19 @@ class FnbOrder extends Model
 
     public static function generateNumber(): string
     {
-        $prefix = 'FNB-' . date('Ymd');
-        $last   = static::where('order_number', 'like', $prefix . '%')->latest('id')->first();
-        $seq    = $last ? (int) substr($last->order_number, -4) + 1 : 1;
-        return $prefix . '-' . str_pad($seq, 4, '0', STR_PAD_LEFT);
+        $prefix = 'FNB-' . date('Ymd') . '-';
+        $last = static::withTrashed()
+            ->where('order_number', 'like', $prefix . '%')
+            ->orderByDesc('id')
+            ->lockForUpdate()
+            ->value('order_number');
+
+        $seq = 1;
+        if ($last && preg_match('/(\d+)$/', $last, $matches)) {
+            $seq = ((int) $matches[1]) + 1;
+        }
+
+        return $prefix . str_pad($seq, 4, '0', STR_PAD_LEFT);
     }
 
     public function guest()

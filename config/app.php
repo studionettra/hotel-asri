@@ -24,7 +24,7 @@ return [
     |
     */
 
-    'demo_mode' => env('DEMO_MODE', true),
+    'demo_mode' => filter_var(env('DEMO_MODE', env('APP_ENV', 'production') === 'local'), FILTER_VALIDATE_BOOLEAN),
 
     /*
     |--------------------------------------------------------------------------
@@ -76,7 +76,7 @@ return [
     |
     */
 
-    'timezone' => 'UTC',
+    'timezone' => env('APP_TIMEZONE', 'Asia/Jakarta'),
 
     /*
     |--------------------------------------------------------------------------

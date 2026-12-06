@@ -43,6 +43,10 @@ class MenuController extends Controller
 
     public function destroyCategory(MenuCategory $menuCategory)
     {
+        if ($menuCategory->items()->exists()) {
+            return back()->with('error', 'Kategori tidak dapat dihapus karena masih memiliki menu item.');
+        }
+
         $menuCategory->delete();
         return back()->with('success', 'Kategori berhasil dihapus.');
     }

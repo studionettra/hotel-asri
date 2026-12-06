@@ -45,7 +45,7 @@ class Room extends Model
 
     public function laundryRequests()
     {
-        return $this->hasMany(LaundryRequest::class);
+        return $this->hasMany(LaundryItem::class);
     }
 
     public function fnbOrders()

@@ -50,10 +50,14 @@ class Payment extends Model
 
     public static function generateNumber(): string
     {
-        $prefix = 'PAY';
-        $date   = now()->format('Ymd');
-        $last   = static::where('payment_number', 'like', "{$prefix}{$date}%")->count();
+        $prefix = 'PAY' . now()->format('Ymd');
+        $last = static::where('payment_number', 'like', "{$prefix}%")
+            ->orderByDesc('payment_number')
+            ->lockForUpdate()
+            ->value('payment_number');
 
-        return $prefix . $date . str_pad($last + 1, 4, '0', STR_PAD_LEFT);
+        $seq = $last ? ((int) substr($last, strlen($prefix))) + 1 : 1;
+
+        return $prefix . str_pad($seq, 4, '0', STR_PAD_LEFT);
     }
 }

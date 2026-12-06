@@ -7,6 +7,7 @@ use App\Models\Room;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 
 class HousekeepingTaskController extends Controller
@@ -35,7 +36,7 @@ class HousekeepingTaskController extends Controller
             'task_type'   => ['required', 'in:cleaning,inspection,maintenance,deep_clean'],
             'priority'    => ['required', 'in:low,normal,high,urgent'],
             'due_at'      => ['nullable', 'date'],
-            'assigned_to' => ['nullable', 'exists:users,id'],
+            'assigned_to' => ['nullable', Rule::exists('users', 'id')->whereNull('deleted_at')],
             'notes'       => ['nullable', 'string'],
         ]);
 
@@ -56,14 +57,16 @@ class HousekeepingTaskController extends Controller
         $validated = $request->validate([
             'status'       => ['required', 'in:pending,in_progress,completed,cancelled'],
             'priority'     => ['nullable', 'in:low,normal,high,urgent'],
-            'assigned_to'  => ['nullable', 'exists:users,id'],
+            'assigned_to'  => ['nullable', Rule::exists('users', 'id')->whereNull('deleted_at')],
             'notes'        => ['nullable', 'string'],
             'due_at'       => ['nullable', 'date'],
             'completed_at' => ['nullable', 'date'],
         ]);
 
         $now = now();
-        if ($validated['status'] === 'in_progress' && !$housekeepingTask->started_at) {
+        if ($validated['status'] === 'pending') {
+            $validated['started_at'] = null;
+        } elseif ($validated['status'] === 'in_progress' && ! $housekeepingTask->started_at) {
             $validated['started_at'] = $now;
         }
 

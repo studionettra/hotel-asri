@@ -55,10 +55,14 @@ class GuestFolio extends Model
 
     public static function generateNumber(): string
     {
-        $prefix = 'FOL';
-        $date   = now()->format('Ymd');
-        $last   = static::where('folio_number', 'like', "{$prefix}{$date}%")->count();
+        $prefix = 'FOL' . now()->format('Ymd');
+        $last = static::where('folio_number', 'like', "{$prefix}%")
+            ->orderByDesc('folio_number')
+            ->lockForUpdate()
+            ->value('folio_number');
 
-        return $prefix . $date . str_pad($last + 1, 4, '0', STR_PAD_LEFT);
+        $seq = $last ? ((int) substr($last, strlen($prefix))) + 1 : 1;
+
+        return $prefix . str_pad($seq, 4, '0', STR_PAD_LEFT);
     }
 }

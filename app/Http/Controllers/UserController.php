@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\StoreUserRequest;
 use App\Http\Requests\UpdateUserRequest;
 use App\Models\User;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Inertia\Inertia;
 use Spatie\Permission\Models\Role;
@@ -28,15 +29,17 @@ class UserController extends Controller
 
     public function store(StoreUserRequest $request)
     {
-        $user = User::create([
-            'name'      => $request->name,
-            'username'  => $request->username,
-            'email'     => $request->email,
-            'password'  => Hash::make($request->password),
-            'is_active' => $request->boolean('is_active', true),
-        ]);
+        DB::transaction(function () use ($request) {
+            $user = User::create([
+                'name'      => $request->name,
+                'username'  => $request->username,
+                'email'     => $request->email,
+                'password'  => Hash::make($request->password),
+                'is_active' => $request->boolean('is_active', true),
+            ]);
 
-        $user->syncRoles([$request->role]);
+            $user->syncRoles([$request->role]);
+        });
 
         return redirect()->route('users.index')->with('success', 'User berhasil ditambahkan.');
     }
@@ -62,8 +65,10 @@ class UserController extends Controller
             $data['password'] = Hash::make($request->password);
         }
 
-        $user->update($data);
-        $user->syncRoles([$request->role]);
+        DB::transaction(function () use ($data, $request, $user) {
+            $user->update($data);
+            $user->syncRoles([$request->role]);
+        });
 
         return redirect()->route('users.index')->with('success', 'User berhasil diperbarui.');
     }

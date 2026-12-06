@@ -40,6 +40,17 @@ class GuestController extends Controller
 
     public function destroy(Guest $guest)
     {
+        if ($guest->reservations()->whereIn('status', ['pending', 'confirmed', 'checked_in'])->exists()) {
+            return back()->with('error', 'Tamu tidak dapat dihapus karena masih memiliki reservasi aktif.');
+        }
+
+        $hasOpenFolio = \App\Models\GuestFolio::where('guest_id', $guest->id)
+            ->where('status', 'open')
+            ->exists();
+        if ($hasOpenFolio) {
+            return back()->with('error', 'Tamu tidak dapat dihapus karena masih memiliki folio yang terbuka.');
+        }
+
         $guest->delete();
 
         return back()->with('success', 'Data tamu berhasil dihapus.');

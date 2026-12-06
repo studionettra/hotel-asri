@@ -9,7 +9,7 @@ class ReservationService
 {
     /**
      * Cek kuota room_type masih tersedia untuk rentang tanggal.
-     * Digunakan saat membuat/update reservasi (room belum ditentukan).
+     * Menghitung hanya kamar fisik yang tidak OOO/OOS serta memperhitungkan tamu checked_in yang belum check-out.
      */
     public function checkTypeAvailability(
         int $roomTypeId,
@@ -17,12 +17,18 @@ class ReservationService
         string $checkOut,
         ?int $excludeReservationId = null
     ): bool {
-        $totalRooms = RoomType::findOrFail($roomTypeId)->rooms()->count();
+        $totalRooms = RoomType::findOrFail($roomTypeId)
+            ->rooms()
+            ->whereNotIn('status', ['ooo', 'oos'])
+            ->count();
 
         $query = Reservation::where('room_type_id', $roomTypeId)
             ->whereIn('status', ['confirmed', 'checked_in'])
             ->where('check_in_date', '<', $checkOut)
-            ->where('check_out_date', '>', $checkIn);
+            ->where(function ($q) use ($checkIn) {
+                $q->where('check_out_date', '>', $checkIn)
+                  ->orWhere('status', 'checked_in');
+            });
 
         if ($excludeReservationId) {
             $query->where('id', '!=', $excludeReservationId);
@@ -33,7 +39,7 @@ class ReservationService
 
     /**
      * Cek room_id tertentu tidak overlap dengan reservasi aktif lain.
-     * Digunakan saat assign kamar fisik (check-in atau assignment manual).
+     * Tamu berstatus checked_in dianggap masih menempati kamar meski melewati check_out_date.
      */
     public function checkRoomAvailability(
         int $roomId,
@@ -44,7 +50,10 @@ class ReservationService
         $query = Reservation::where('room_id', $roomId)
             ->whereIn('status', ['confirmed', 'checked_in'])
             ->where('check_in_date', '<', $checkOut)
-            ->where('check_out_date', '>', $checkIn);
+            ->where(function ($q) use ($checkIn) {
+                $q->where('check_out_date', '>', $checkIn)
+                  ->orWhere('status', 'checked_in');
+            });
 
         if ($excludeReservationId) {
             $query->where('id', '!=', $excludeReservationId);
@@ -55,7 +64,7 @@ class ReservationService
 
     public function calculateTotal(int $roomTypeId, string $checkIn, string $checkOut): float
     {
-        $nights    = now()->parse($checkIn)->diffInDays($checkOut);
+        $nights    = max(1, (int) now()->parse($checkIn)->diffInDays(now()->parse($checkOut)));
         $basePrice = RoomType::findOrFail($roomTypeId)->base_price;
 
         return $nights * $basePrice;
