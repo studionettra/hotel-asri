@@ -37,90 +37,94 @@ function GuestModal({ guest, onClose }) {
     }
 
     return (
-        <Modal title={`${isEdit ? 'Edit' : 'Tambah'} Tamu`} onClose={onClose} size="modal-lg">
-            <form onSubmit={submit}>
-                <div className="modal-body">
-                    <div className="row g-3">
-                        <div className="col-md-6">
-                            <label className="form-label">Nama Lengkap <span className="text-danger">*</span></label>
-                            <input type="text" className={`form-control${errors.full_name ? ' is-invalid' : ''}`}
-                                value={data.full_name} onChange={e => setData('full_name', e.target.value)} />
-                            {errors.full_name && <div className="invalid-feedback">{errors.full_name}</div>}
-                        </div>
-                        <div className="col-md-3">
-                            <label className="form-label">Jenis ID <span className="text-danger">*</span></label>
-                            <select className={`form-select${errors.id_type ? ' is-invalid' : ''}`} value={data.id_type} onChange={e => setData('id_type', e.target.value)}>
-                                {Object.entries(ID_TYPES).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
-                            </select>
-                            {errors.id_type && <div className="invalid-feedback">{errors.id_type}</div>}
-                        </div>
-                        <div className="col-md-3">
-                            <label className="form-label">No. ID <span className="text-danger">*</span></label>
-                            <input type="text" className={`form-control${errors.id_number ? ' is-invalid' : ''}`}
-                                value={data.id_number} onChange={e => setData('id_number', e.target.value)} />
-                            {errors.id_number && <div className="invalid-feedback">{errors.id_number}</div>}
-                        </div>
-                        <div className="col-md-6">
-                            <label className="form-label">No. HP</label>
-                            <input type="text" className={`form-control${errors.phone ? ' is-invalid' : ''}`} value={data.phone}
-                                onChange={e => setData('phone', e.target.value)} />
-                            {errors.phone && <div className="invalid-feedback">{errors.phone}</div>}
-                        </div>
-                        <div className="col-md-6">
-                            <label className="form-label">Email</label>
-                            <input type="email" className={`form-control${errors.email ? ' is-invalid' : ''}`} value={data.email}
-                                onChange={e => setData('email', e.target.value)} />
-                            {errors.email && <div className="invalid-feedback">{errors.email}</div>}
-                        </div>
-                        <div className="col-md-6">
-                            <label className="form-label">Jenis Kelamin</label>
-                            <select className={`form-select${errors.gender ? ' is-invalid' : ''}`} value={data.gender} onChange={e => setData('gender', e.target.value)}>
-                                <option value="">-- Pilih --</option>
-                                {Object.entries(GENDERS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
-                            </select>
-                            {errors.gender && <div className="invalid-feedback">{errors.gender}</div>}
-                        </div>
-                        <div className="col-md-6">
-                            <label className="form-label">Kewarganegaraan</label>
-                            <input type="text" className={`form-control${errors.nationality ? ' is-invalid' : ''}`} value={data.nationality}
-                                onChange={e => setData('nationality', e.target.value)} />
-                            {errors.nationality && <div className="invalid-feedback">{errors.nationality}</div>}
-                        </div>
-                        <div className="col-md-6">
-                            <label className="form-label">Tanggal Lahir</label>
-                            <DatePicker className={`form-control${errors.date_of_birth ? ' is-invalid' : ''}`} value={data.date_of_birth}
-                                onChange={e => setData('date_of_birth', e.target.value)} />
-                            {errors.date_of_birth && <div className="invalid-feedback">{errors.date_of_birth}</div>}
-                        </div>
-                        <div className="col-md-6">
-                            <label className="form-label">Pekerjaan</label>
-                            <input type="text" className="form-control" value={data.profession}
-                                onChange={e => setData('profession', e.target.value)} />
-                        </div>
-                        <div className="col-md-6">
-                            <label className="form-label">Perusahaan</label>
-                            <input type="text" className="form-control" value={data.company}
-                                onChange={e => setData('company', e.target.value)} />
-                        </div>
-                        <div className="col-md-6">
-                            <label className="form-label">No. Member Card</label>
-                            <input type="text" className={`form-control${errors.member_card_no ? ' is-invalid' : ''}`} value={data.member_card_no}
-                                onChange={e => setData('member_card_no', e.target.value)} />
-                            {errors.member_card_no && <div className="invalid-feedback">{errors.member_card_no}</div>}
-                        </div>
-                        <div className="col-12">
-                            <label className="form-label">Alamat</label>
-                            <textarea className="form-control" rows="2" value={data.address}
-                                onChange={e => setData('address', e.target.value)} />
-                        </div>
-                    </div>
-                </div>
-                <div className="modal-footer">
+        <Modal
+            title={`${isEdit ? 'Edit' : 'Tambah'} Tamu`}
+            onClose={onClose}
+            size="modal-lg"
+            footer={
+                <>
                     <button type="button" className="btn btn-outline-secondary" onClick={onClose}>Batal</button>
-                    <button type="submit" className="btn btn-primary" disabled={processing}>
+                    <button type="submit" form="guest-modal-form" className="btn btn-primary" disabled={processing}>
                         {processing ? <span className="spinner-border spinner-border-sm me-1" /> : null}
                         Simpan
                     </button>
+                </>
+            }
+        >
+            <form id="guest-modal-form" onSubmit={submit}>
+                <div className="row g-3">
+                    <div className="col-md-6">
+                        <label className="form-label">Nama Lengkap <span className="text-danger">*</span></label>
+                        <input type="text" className={`form-control${errors.full_name ? ' is-invalid' : ''}`}
+                            value={data.full_name} onChange={e => setData('full_name', e.target.value)} />
+                        {errors.full_name && <div className="invalid-feedback">{errors.full_name}</div>}
+                    </div>
+                    <div className="col-md-3">
+                        <label className="form-label">Jenis ID <span className="text-danger">*</span></label>
+                        <select className={`form-select${errors.id_type ? ' is-invalid' : ''}`} value={data.id_type} onChange={e => setData('id_type', e.target.value)}>
+                            {Object.entries(ID_TYPES).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+                        </select>
+                        {errors.id_type && <div className="invalid-feedback">{errors.id_type}</div>}
+                    </div>
+                    <div className="col-md-3">
+                        <label className="form-label">No. ID <span className="text-danger">*</span></label>
+                        <input type="text" className={`form-control${errors.id_number ? ' is-invalid' : ''}`}
+                            value={data.id_number} onChange={e => setData('id_number', e.target.value)} />
+                        {errors.id_number && <div className="invalid-feedback">{errors.id_number}</div>}
+                    </div>
+                    <div className="col-md-6">
+                        <label className="form-label">No. HP</label>
+                        <input type="text" className={`form-control${errors.phone ? ' is-invalid' : ''}`} value={data.phone}
+                            onChange={e => setData('phone', e.target.value)} />
+                        {errors.phone && <div className="invalid-feedback">{errors.phone}</div>}
+                    </div>
+                    <div className="col-md-6">
+                        <label className="form-label">Email</label>
+                        <input type="email" className={`form-control${errors.email ? ' is-invalid' : ''}`} value={data.email}
+                            onChange={e => setData('email', e.target.value)} />
+                        {errors.email && <div className="invalid-feedback">{errors.email}</div>}
+                    </div>
+                    <div className="col-md-6">
+                        <label className="form-label">Jenis Kelamin</label>
+                        <select className={`form-select${errors.gender ? ' is-invalid' : ''}`} value={data.gender} onChange={e => setData('gender', e.target.value)}>
+                            <option value="">-- Pilih --</option>
+                            {Object.entries(GENDERS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+                        </select>
+                        {errors.gender && <div className="invalid-feedback">{errors.gender}</div>}
+                    </div>
+                    <div className="col-md-6">
+                        <label className="form-label">Kewarganegaraan</label>
+                        <input type="text" className={`form-control${errors.nationality ? ' is-invalid' : ''}`} value={data.nationality}
+                            onChange={e => setData('nationality', e.target.value)} />
+                        {errors.nationality && <div className="invalid-feedback">{errors.nationality}</div>}
+                    </div>
+                    <div className="col-md-6">
+                        <label className="form-label">Tanggal Lahir</label>
+                        <DatePicker className={`form-control${errors.date_of_birth ? ' is-invalid' : ''}`} value={data.date_of_birth}
+                            onChange={e => setData('date_of_birth', e.target.value)} />
+                        {errors.date_of_birth && <div className="invalid-feedback">{errors.date_of_birth}</div>}
+                    </div>
+                    <div className="col-md-6">
+                        <label className="form-label">Pekerjaan</label>
+                        <input type="text" className="form-control" value={data.profession}
+                            onChange={e => setData('profession', e.target.value)} />
+                    </div>
+                    <div className="col-md-6">
+                        <label className="form-label">Perusahaan</label>
+                        <input type="text" className="form-control" value={data.company}
+                            onChange={e => setData('company', e.target.value)} />
+                    </div>
+                    <div className="col-md-6">
+                        <label className="form-label">No. Member Card</label>
+                        <input type="text" className={`form-control${errors.member_card_no ? ' is-invalid' : ''}`} value={data.member_card_no}
+                            onChange={e => setData('member_card_no', e.target.value)} />
+                        {errors.member_card_no && <div className="invalid-feedback">{errors.member_card_no}</div>}
+                    </div>
+                    <div className="col-12">
+                        <label className="form-label">Alamat</label>
+                        <textarea className="form-control" rows="2" value={data.address}
+                            onChange={e => setData('address', e.target.value)} />
+                    </div>
                 </div>
             </form>
         </Modal>

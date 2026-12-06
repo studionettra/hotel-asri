@@ -220,7 +220,63 @@ html[data-bs-theme="dark"] .swal2-html-container {
     color: #e2e8f0;
 }
 
-/* 4. Availability Sticky Checkout Bar: keep clear of desktop sidebar (300px) */
+/* 4. Modal Spacing, Alignment & Visual Polish */
+.modal-dialog {
+    margin: 1rem auto;
+    padding-left: 0.75rem;
+    padding-right: 0.75rem;
+}
+
+@media (min-width: 576px) {
+    .modal-dialog {
+        margin: 1.75rem auto;
+        padding-left: 0;
+        padding-right: 0;
+    }
+}
+
+.modal .modal-content {
+    border-radius: 0.75rem;
+    border: 1px solid var(--bs-border-color);
+    box-shadow: 0 18px 45px rgba(15, 23, 42, 0.16);
+    overflow: hidden;
+}
+
+html[data-bs-theme="dark"] .modal .modal-content {
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+}
+
+.modal .modal-header {
+    padding: 1.125rem 1.5rem;
+    border-bottom: 1px solid var(--bs-border-color);
+}
+
+.modal .modal-header .modal-title {
+    font-size: 1.0625rem;
+    font-weight: 700;
+    line-height: 1.35;
+}
+
+.modal .modal-body {
+    padding: 1.25rem 1.5rem;
+}
+
+.modal .modal-footer {
+    padding: 1rem 1.5rem;
+    gap: 0.5rem;
+    border-top: 1px solid var(--bs-border-color);
+}
+
+.modal .modal-footer > * {
+    margin: 0;
+}
+
+.swal2-popup {
+    border-radius: 0.75rem;
+    padding: 1.5rem;
+}
+
+/* 5. Availability Sticky Checkout Bar: keep clear of desktop sidebar (300px) */
 @media screen and (min-width: 1200px) {
     .availability-checkout-bar {
         left: 300px !important;

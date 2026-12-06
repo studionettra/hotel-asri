@@ -20,34 +20,37 @@ function CategoryModal({ category, onClose }) {
     }
 
     return (
-        <Modal title={`${category ? 'Edit' : 'Tambah'} Kategori`} onClose={onClose}>
-            <form onSubmit={submit}>
-                <div className="modal-body">
-                    <div className="mb-3">
-                        <label className="form-label">Nama *</label>
-                        <input type="text" className={`form-control ${errors.name ? 'is-invalid' : ''}`}
-                            value={data.name} onChange={e => setData('name', e.target.value)} required />
-                        {errors.name && <div className="invalid-feedback">{errors.name}</div>}
-                    </div>
-                    <div className="mb-3">
-                        <label className="form-label">Deskripsi</label>
-                        <textarea className="form-control" rows="2"
-                            value={data.description} onChange={e => setData('description', e.target.value)} />
-                    </div>
-                    {category && (
-                        <div className="form-check">
-                            <input type="checkbox" className="form-check-input" id="is_active"
-                                checked={data.is_active} onChange={e => setData('is_active', e.target.checked)} />
-                            <label className="form-check-label" htmlFor="is_active">Aktif</label>
-                        </div>
-                    )}
-                </div>
-                <div className="modal-footer">
+        <Modal
+            title={`${category ? 'Edit' : 'Tambah'} Kategori`}
+            onClose={onClose}
+            footer={
+                <>
                     <button type="button" className="btn btn-outline-secondary" onClick={onClose}>Batal</button>
-                    <button type="submit" className="btn btn-primary" disabled={processing}>
+                    <button type="submit" form="menu-category-form" className="btn btn-primary" disabled={processing}>
                         {processing ? <span className="spinner-border spinner-border-sm me-1" /> : null} Simpan
                     </button>
+                </>
+            }
+        >
+            <form id="menu-category-form" onSubmit={submit}>
+                <div className="mb-3">
+                    <label className="form-label">Nama *</label>
+                    <input type="text" className={`form-control ${errors.name ? 'is-invalid' : ''}`}
+                        value={data.name} onChange={e => setData('name', e.target.value)} required />
+                    {errors.name && <div className="invalid-feedback">{errors.name}</div>}
                 </div>
+                <div className={category ? 'mb-3' : 'mb-0'}>
+                    <label className="form-label">Deskripsi</label>
+                    <textarea className="form-control" rows="2"
+                        value={data.description} onChange={e => setData('description', e.target.value)} />
+                </div>
+                {category && (
+                    <div className="form-check">
+                        <input type="checkbox" className="form-check-input" id="is_active"
+                            checked={data.is_active} onChange={e => setData('is_active', e.target.checked)} />
+                        <label className="form-check-label" htmlFor="is_active">Aktif</label>
+                    </div>
+                )}
             </form>
         </Modal>
     );
@@ -73,65 +76,68 @@ function ItemModal({ item, categories, onClose }) {
     }
 
     return (
-        <Modal title={`${item ? 'Edit' : 'Tambah'} Menu Item`} onClose={onClose}>
-            <form onSubmit={submit}>
-                <div className="modal-body">
-                    <div className="mb-3">
-                        <label className="form-label">Kategori *</label>
-                        <select className={`form-select ${errors.category_id ? 'is-invalid' : ''}`}
-                            value={data.category_id} onChange={e => setData('category_id', e.target.value)} required>
-                            <option value="">-- Pilih Kategori --</option>
-                            {categories.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
-                        </select>
-                        {errors.category_id && <div className="invalid-feedback">{errors.category_id}</div>}
-                    </div>
-                    <div className="row mb-3">
-                        <div className="col-md-8">
-                            <label className="form-label">Nama *</label>
-                            <input type="text" className={`form-control ${errors.name ? 'is-invalid' : ''}`}
-                                value={data.name} onChange={e => setData('name', e.target.value)} required />
-                            {errors.name && <div className="invalid-feedback">{errors.name}</div>}
-                        </div>
-                        <div className="col-md-4">
-                            <label className="form-label">Kode *</label>
-                            <input type="text" className={`form-control ${errors.code ? 'is-invalid' : ''}`}
-                                value={data.code} onChange={e => setData('code', e.target.value)} required />
-                            {errors.code && <div className="invalid-feedback">{errors.code}</div>}
-                        </div>
-                    </div>
-                    <div className="row mb-3">
-                        <div className="col-md-6">
-                            <label className="form-label">Harga *</label>
-                            <div className="input-group has-validation">
-                                <span className="input-group-text">Rp</span>
-                                <input type="number" className={`form-control ${errors.price ? 'is-invalid' : ''}`}
-                                    value={data.price} onChange={e => setData('price', e.target.value)} min="0" required />
-                                {errors.price && <div className="invalid-feedback">{errors.price}</div>}
-                            </div>
-                        </div>
-                        <div className="col-md-6">
-                            <label className="form-label">Satuan *</label>
-                            <input type="text" className={`form-control ${errors.unit ? 'is-invalid' : ''}`}
-                                value={data.unit} onChange={e => setData('unit', e.target.value)} />
-                            {errors.unit && <div className="invalid-feedback">{errors.unit}</div>}
-                        </div>
-                    </div>
-                    <div className="mb-3">
-                        <label className="form-label">Deskripsi</label>
-                        <textarea className="form-control" rows="2"
-                            value={data.description} onChange={e => setData('description', e.target.value)} />
-                    </div>
-                    <div className="form-check">
-                        <input type="checkbox" className="form-check-input" id="is_available"
-                            checked={data.is_available} onChange={e => setData('is_available', e.target.checked)} />
-                        <label className="form-check-label" htmlFor="is_available">Tersedia</label>
-                    </div>
-                </div>
-                <div className="modal-footer">
+        <Modal
+            title={`${item ? 'Edit' : 'Tambah'} Menu Item`}
+            onClose={onClose}
+            footer={
+                <>
                     <button type="button" className="btn btn-outline-secondary" onClick={onClose}>Batal</button>
-                    <button type="submit" className="btn btn-primary" disabled={processing}>
+                    <button type="submit" form="menu-item-form" className="btn btn-primary" disabled={processing}>
                         {processing ? <span className="spinner-border spinner-border-sm me-1" /> : null} Simpan
                     </button>
+                </>
+            }
+        >
+            <form id="menu-item-form" onSubmit={submit}>
+                <div className="mb-3">
+                    <label className="form-label">Kategori *</label>
+                    <select className={`form-select ${errors.category_id ? 'is-invalid' : ''}`}
+                        value={data.category_id} onChange={e => setData('category_id', e.target.value)} required>
+                        <option value="">-- Pilih Kategori --</option>
+                        {categories.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
+                    </select>
+                    {errors.category_id && <div className="invalid-feedback">{errors.category_id}</div>}
+                </div>
+                <div className="row mb-3">
+                    <div className="col-md-8">
+                        <label className="form-label">Nama *</label>
+                        <input type="text" className={`form-control ${errors.name ? 'is-invalid' : ''}`}
+                            value={data.name} onChange={e => setData('name', e.target.value)} required />
+                        {errors.name && <div className="invalid-feedback">{errors.name}</div>}
+                    </div>
+                    <div className="col-md-4">
+                        <label className="form-label">Kode *</label>
+                        <input type="text" className={`form-control ${errors.code ? 'is-invalid' : ''}`}
+                            value={data.code} onChange={e => setData('code', e.target.value)} required />
+                        {errors.code && <div className="invalid-feedback">{errors.code}</div>}
+                    </div>
+                </div>
+                <div className="row mb-3">
+                    <div className="col-md-6">
+                        <label className="form-label">Harga *</label>
+                        <div className="input-group has-validation">
+                            <span className="input-group-text">Rp</span>
+                            <input type="number" className={`form-control ${errors.price ? 'is-invalid' : ''}`}
+                                value={data.price} onChange={e => setData('price', e.target.value)} min="0" required />
+                            {errors.price && <div className="invalid-feedback">{errors.price}</div>}
+                        </div>
+                    </div>
+                    <div className="col-md-6">
+                        <label className="form-label">Satuan *</label>
+                        <input type="text" className={`form-control ${errors.unit ? 'is-invalid' : ''}`}
+                            value={data.unit} onChange={e => setData('unit', e.target.value)} />
+                        {errors.unit && <div className="invalid-feedback">{errors.unit}</div>}
+                    </div>
+                </div>
+                <div className="mb-3">
+                    <label className="form-label">Deskripsi</label>
+                    <textarea className="form-control" rows="2"
+                        value={data.description} onChange={e => setData('description', e.target.value)} />
+                </div>
+                <div className="form-check">
+                    <input type="checkbox" className="form-check-input" id="is_available"
+                        checked={data.is_available} onChange={e => setData('is_available', e.target.checked)} />
+                    <label className="form-check-label" htmlFor="is_available">Tersedia</label>
                 </div>
             </form>
         </Modal>

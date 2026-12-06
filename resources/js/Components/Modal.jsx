@@ -33,13 +33,13 @@ export default function Modal({ title, onClose, size = '', children, footer }) {
                 }
             }}
         >
-            <div className={`modal-dialog ${size}`.trim()}>
+            <div className={`modal-dialog modal-dialog-centered modal-dialog-scrollable ${size}`.trim()}>
                 <div className="modal-content">
                     <div className="modal-header">
                         <h5 className="modal-title" id={titleId}>{title}</h5>
                         <button type="button" className="btn-close" aria-label="Tutup" onClick={onClose} />
                     </div>
-                    {children}
+                    <div className="modal-body">{children}</div>
                     {footer && <div className="modal-footer">{footer}</div>}
                 </div>
             </div>

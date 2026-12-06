@@ -160,43 +160,46 @@ export default function Show({ reservation, menuItems }) {
 
             {/* Modal F&B */}
             {showFnbModal && (
-                <Modal title="Pesan F&B (Front Office)" onClose={() => setShowFnbModal(false)}>
-                    <form onSubmit={submitFnb}>
-                        <div className="modal-body">
-                            <div className="mb-3">
-                                <label className="form-label">Menu Makanan/Minuman <span className="text-danger">*</span></label>
-                                <select className={`form-select${fnbErrors.menu_item_id ? ' is-invalid' : ''}`}
-                                    value={fnbData.menu_item_id} onChange={e => setFnbData('menu_item_id', e.target.value)} required>
-                                    <option value="">-- Pilih Menu --</option>
-                                    {menuItems?.map(menu => (
-                                        <option key={menu.id} value={menu.id}>
-                                            {menu.name} - {formatRp(menu.price)}
-                                        </option>
-                                    ))}
-                                </select>
-                                {fnbErrors.menu_item_id && <div className="invalid-feedback">{fnbErrors.menu_item_id}</div>}
+                <Modal
+                    title="Pesan F&B (Front Office)"
+                    onClose={() => setShowFnbModal(false)}
+                    footer={
+                        <>
+                            <button type="button" className="btn btn-outline-secondary" onClick={() => setShowFnbModal(false)}>Batal</button>
+                            <button type="submit" form="res-fnb-form" className="btn btn-success" disabled={fnbProcessing}>Kirim Pesanan</button>
+                        </>
+                    }
+                >
+                    <form id="res-fnb-form" onSubmit={submitFnb}>
+                        <div className="mb-3">
+                            <label className="form-label">Menu Makanan/Minuman <span className="text-danger">*</span></label>
+                            <select className={`form-select${fnbErrors.menu_item_id ? ' is-invalid' : ''}`}
+                                value={fnbData.menu_item_id} onChange={e => setFnbData('menu_item_id', e.target.value)} required>
+                                <option value="">-- Pilih Menu --</option>
+                                {menuItems?.map(menu => (
+                                    <option key={menu.id} value={menu.id}>
+                                        {menu.name} - {formatRp(menu.price)}
+                                    </option>
+                                ))}
+                            </select>
+                            {fnbErrors.menu_item_id && <div className="invalid-feedback">{fnbErrors.menu_item_id}</div>}
+                        </div>
+                        <div className="row">
+                            <div className="col-md-6 mb-3">
+                                <label className="form-label">Jumlah (Qty) <span className="text-danger">*</span></label>
+                                <input type="number" min="1" className={`form-control${fnbErrors.quantity ? ' is-invalid' : ''}`}
+                                    value={fnbData.quantity} onChange={e => setFnbData('quantity', e.target.value)} required />
+                                {fnbErrors.quantity && <div className="invalid-feedback">{fnbErrors.quantity}</div>}
                             </div>
-                            <div className="row">
-                                <div className="col-md-6 mb-3">
-                                    <label className="form-label">Jumlah (Qty) <span className="text-danger">*</span></label>
-                                    <input type="number" min="1" className={`form-control${fnbErrors.quantity ? ' is-invalid' : ''}`}
-                                        value={fnbData.quantity} onChange={e => setFnbData('quantity', e.target.value)} required />
-                                    {fnbErrors.quantity && <div className="invalid-feedback">{fnbErrors.quantity}</div>}
-                                </div>
-                                <div className="col-md-6 mb-3">
-                                    <label className="form-label">Harga Total (+PPN 11%)</label>
-                                    <input type="text" className="form-control" value={formatRp(fnbTotalPrice + Math.round(fnbTotalPrice * 0.11))} readOnly disabled />
-                                </div>
-                            </div>
-                            <div className="mb-3">
-                                <label className="form-label">Catatan</label>
-                                <textarea className="form-control" rows="2"
-                                    value={fnbData.notes} onChange={e => setFnbData('notes', e.target.value)}></textarea>
+                            <div className="col-md-6 mb-3">
+                                <label className="form-label">Harga Total (+PPN 11%)</label>
+                                <input type="text" className="form-control" value={formatRp(fnbTotalPrice + Math.round(fnbTotalPrice * 0.11))} readOnly disabled />
                             </div>
                         </div>
-                        <div className="modal-footer">
-                            <button type="button" className="btn btn-outline-secondary" onClick={() => setShowFnbModal(false)}>Batal</button>
-                            <button type="submit" className="btn btn-success" disabled={fnbProcessing}>Kirim Pesanan</button>
+                        <div className="mb-0">
+                            <label className="form-label">Catatan</label>
+                            <textarea className="form-control" rows="2"
+                                value={fnbData.notes} onChange={e => setFnbData('notes', e.target.value)}></textarea>
                         </div>
                     </form>
                 </Modal>
@@ -204,24 +207,27 @@ export default function Show({ reservation, menuItems }) {
 
             {/* Modal Extrabed */}
             {showEbModal && (
-                <Modal title="Pesan Ekstrabed (Front Office)" onClose={() => setShowEbModal(false)}>
-                    <form onSubmit={submitEb}>
-                        <div className="modal-body">
-                            <div className="mb-3">
-                                <label className="form-label">Harga Total (Rp)</label>
-                                <input type="number" min="0" className={`form-control${ebErrors.price ? ' is-invalid' : ''}`}
-                                    value={ebData.price} onChange={e => setEbData('price', e.target.value)} required />
-                                {ebErrors.price && <div className="invalid-feedback">{ebErrors.price}</div>}
-                            </div>
-                            <div className="mb-3">
-                                <label className="form-label">Catatan Tambahan</label>
-                                <textarea className="form-control" rows="2"
-                                    value={ebData.notes} onChange={e => setEbData('notes', e.target.value)}></textarea>
-                            </div>
-                        </div>
-                        <div className="modal-footer">
+                <Modal
+                    title="Pesan Ekstrabed (Front Office)"
+                    onClose={() => setShowEbModal(false)}
+                    footer={
+                        <>
                             <button type="button" className="btn btn-outline-secondary" onClick={() => setShowEbModal(false)}>Batal</button>
-                            <button type="submit" className="btn btn-primary" disabled={ebProcessing}>Pesan Ekstrabed</button>
+                            <button type="submit" form="res-eb-form" className="btn btn-primary" disabled={ebProcessing}>Pesan Ekstrabed</button>
+                        </>
+                    }
+                >
+                    <form id="res-eb-form" onSubmit={submitEb}>
+                        <div className="mb-3">
+                            <label className="form-label">Harga Total (Rp)</label>
+                            <input type="number" min="0" className={`form-control${ebErrors.price ? ' is-invalid' : ''}`}
+                                value={ebData.price} onChange={e => setEbData('price', e.target.value)} required />
+                            {ebErrors.price && <div className="invalid-feedback">{ebErrors.price}</div>}
+                        </div>
+                        <div className="mb-0">
+                            <label className="form-label">Catatan Tambahan</label>
+                            <textarea className="form-control" rows="2"
+                                value={ebData.notes} onChange={e => setEbData('notes', e.target.value)}></textarea>
                         </div>
                     </form>
                 </Modal>
@@ -229,63 +235,66 @@ export default function Show({ reservation, menuItems }) {
 
             {/* Modal Laundry */}
             {showLaundryModal && (
-                <Modal title="Pesan Laundry (Front Office)" onClose={() => setShowLaundryModal(false)}>
-                    <form onSubmit={submitLaundry}>
-                        <div className="modal-body">
-                            <div className="mb-3">
-                                <label className="form-label">Nama Barang <span className="text-danger">*</span></label>
-                                <input type="text" className={`form-control ${laundryErrors.item_name ? 'is-invalid' : ''}`}
-                                    value={laundryData.item_name} onChange={e => setLaundryData('item_name', e.target.value)} placeholder="Contoh: Kemeja Putih" required />
-                                {laundryErrors.item_name && <div className="invalid-feedback">{laundryErrors.item_name}</div>}
+                <Modal
+                    title="Pesan Laundry (Front Office)"
+                    onClose={() => setShowLaundryModal(false)}
+                    footer={
+                        <>
+                            <button type="button" className="btn btn-outline-secondary" onClick={() => setShowLaundryModal(false)}>Batal</button>
+                            <button type="submit" form="res-laundry-form" className="btn btn-info" disabled={laundryProcessing}>Pesan Laundry</button>
+                        </>
+                    }
+                >
+                    <form id="res-laundry-form" onSubmit={submitLaundry}>
+                        <div className="mb-3">
+                            <label className="form-label">Nama Barang <span className="text-danger">*</span></label>
+                            <input type="text" className={`form-control ${laundryErrors.item_name ? 'is-invalid' : ''}`}
+                                value={laundryData.item_name} onChange={e => setLaundryData('item_name', e.target.value)} placeholder="Contoh: Kemeja Putih" required />
+                            {laundryErrors.item_name && <div className="invalid-feedback">{laundryErrors.item_name}</div>}
+                        </div>
+                        <div className="row">
+                            <div className="col-md-6 mb-3">
+                                <label className="form-label">Jenis <span className="text-danger">*</span></label>
+                                <select className={`form-select ${laundryErrors.item_type ? 'is-invalid' : ''}`}
+                                    value={laundryData.item_type} onChange={e => setLaundryData('item_type', e.target.value)}>
+                                    <option value="clothes">Pakaian</option>
+                                    <option value="linen">Linen</option>
+                                    <option value="towel">Handuk</option>
+                                    <option value="uniform">Seragam</option>
+                                    <option value="other">Lainnya</option>
+                                </select>
                             </div>
-                            <div className="row">
-                                <div className="col-md-6 mb-3">
-                                    <label className="form-label">Jenis <span className="text-danger">*</span></label>
-                                    <select className={`form-select ${laundryErrors.item_type ? 'is-invalid' : ''}`}
-                                        value={laundryData.item_type} onChange={e => setLaundryData('item_type', e.target.value)}>
-                                        <option value="clothes">Pakaian</option>
-                                        <option value="linen">Linen</option>
-                                        <option value="towel">Handuk</option>
-                                        <option value="uniform">Seragam</option>
-                                        <option value="other">Lainnya</option>
-                                    </select>
-                                </div>
-                                <div className="col-md-6 mb-3">
-                                    <label className="form-label">Layanan <span className="text-danger">*</span></label>
-                                    <select className={`form-select ${laundryErrors.service_type ? 'is-invalid' : ''}`}
-                                        value={laundryData.service_type} onChange={e => setLaundryData('service_type', e.target.value)}>
-                                        <option value="regular">Reguler</option>
-                                        <option value="express">Express</option>
-                                        <option value="dry_clean">Dry Clean</option>
-                                    </select>
-                                </div>
-                            </div>
-                            <div className="row">
-                                <div className="col-md-6 mb-3">
-                                    <label className="form-label">Jumlah (Qty) <span className="text-danger">*</span></label>
-                                    <input type="number" className={`form-control ${laundryErrors.quantity ? 'is-invalid' : ''}`}
-                                        value={laundryData.quantity} onChange={e => setLaundryData('quantity', e.target.value)} min="1" required />
-                                    {laundryErrors.quantity && <div className="invalid-feedback">{laundryErrors.quantity}</div>}
-                                </div>
-                                <div className="col-md-6 mb-3">
-                                    <label className="form-label">Harga Satuan <span className="text-danger">*</span></label>
-                                    <div className="input-group has-validation">
-                                        <span className="input-group-text">Rp</span>
-                                        <input type="number" className={`form-control ${laundryErrors.unit_price ? 'is-invalid' : ''}`}
-                                            value={laundryData.unit_price} onChange={e => setLaundryData('unit_price', e.target.value)} min="0" required />
-                                        {laundryErrors.unit_price && <div className="invalid-feedback">{laundryErrors.unit_price}</div>}
-                                    </div>
-                                </div>
-                            </div>
-                            <div className="mb-3">
-                                <label className="form-label">Catatan</label>
-                                <textarea className="form-control" rows="2"
-                                    value={laundryData.notes} onChange={e => setLaundryData('notes', e.target.value)} placeholder="Catatan tambahan..." />
+                            <div className="col-md-6 mb-3">
+                                <label className="form-label">Layanan <span className="text-danger">*</span></label>
+                                <select className={`form-select ${laundryErrors.service_type ? 'is-invalid' : ''}`}
+                                    value={laundryData.service_type} onChange={e => setLaundryData('service_type', e.target.value)}>
+                                    <option value="regular">Reguler</option>
+                                    <option value="express">Express</option>
+                                    <option value="dry_clean">Dry Clean</option>
+                                </select>
                             </div>
                         </div>
-                        <div className="modal-footer">
-                            <button type="button" className="btn btn-outline-secondary" onClick={() => setShowLaundryModal(false)}>Batal</button>
-                            <button type="submit" className="btn btn-info" disabled={laundryProcessing}>Pesan Laundry</button>
+                        <div className="row">
+                            <div className="col-md-6 mb-3">
+                                <label className="form-label">Jumlah (Qty) <span className="text-danger">*</span></label>
+                                <input type="number" className={`form-control ${laundryErrors.quantity ? 'is-invalid' : ''}`}
+                                    value={laundryData.quantity} onChange={e => setLaundryData('quantity', e.target.value)} min="1" required />
+                                {laundryErrors.quantity && <div className="invalid-feedback">{laundryErrors.quantity}</div>}
+                            </div>
+                            <div className="col-md-6 mb-3">
+                                <label className="form-label">Harga Satuan <span className="text-danger">*</span></label>
+                                <div className="input-group has-validation">
+                                    <span className="input-group-text">Rp</span>
+                                    <input type="number" className={`form-control ${laundryErrors.unit_price ? 'is-invalid' : ''}`}
+                                        value={laundryData.unit_price} onChange={e => setLaundryData('unit_price', e.target.value)} min="0" required />
+                                    {laundryErrors.unit_price && <div className="invalid-feedback">{laundryErrors.unit_price}</div>}
+                                </div>
+                            </div>
+                        </div>
+                        <div className="mb-0">
+                            <label className="form-label">Catatan</label>
+                            <textarea className="form-control" rows="2"
+                                value={laundryData.notes} onChange={e => setLaundryData('notes', e.target.value)} placeholder="Catatan tambahan..." />
                         </div>
                     </form>
                 </Modal>

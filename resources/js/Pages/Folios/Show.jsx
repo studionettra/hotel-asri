@@ -35,57 +35,60 @@ function AddChargeModal({ folio, onClose }) {
     }
 
     return (
-        <Modal title="Tambah Tagihan" onClose={onClose}>
-            <form onSubmit={submit}>
-                <div className="modal-body">
-                    <div className="mb-3">
-                        <label className="form-label">Jenis Tagihan <span className="text-danger">*</span></label>
-                        <select className={`form-select ${errors.charge_type ? 'is-invalid' : ''}`}
-                            value={data.charge_type} onChange={e => setData('charge_type', e.target.value)}>
-                            <option value="room">Kamar</option>
-                            <option value="fnb">F&amp;B</option>
-                            <option value="laundry">Laundry</option>
-                            <option value="extra_bed">Extra Bed</option>
-                            <option value="minibar">Minibar</option>
-                            <option value="other">Lainnya</option>
-                        </select>
-                        {errors.charge_type && <div className="invalid-feedback">{errors.charge_type}</div>}
-                    </div>
-                    <div className="mb-3">
-                        <label className="form-label">Deskripsi <span className="text-danger">*</span></label>
-                        <input type="text" className={`form-control ${errors.description ? 'is-invalid' : ''}`}
-                            value={data.description} onChange={e => setData('description', e.target.value)} />
-                        {errors.description && <div className="invalid-feedback">{errors.description}</div>}
-                    </div>
-                    <div className="row">
-                        <div className="col-md-6 mb-3">
-                            <label className="form-label">Qty <span className="text-danger">*</span></label>
-                            <input type="number" className={`form-control ${errors.quantity ? 'is-invalid' : ''}`}
-                                value={data.quantity} onChange={e => setData('quantity', e.target.value)} min="1" />
-                            {errors.quantity && <div className="invalid-feedback">{errors.quantity}</div>}
-                        </div>
-                        <div className="col-md-6 mb-3">
-                            <label className="form-label">Harga Satuan <span className="text-danger">*</span></label>
-                            <div className="input-group has-validation">
-                                <span className="input-group-text">Rp</span>
-                                <input type="number" className={`form-control ${errors.unit_price ? 'is-invalid' : ''}`}
-                                    value={data.unit_price} onChange={e => setData('unit_price', e.target.value)} min="0" />
-                                {errors.unit_price && <div className="invalid-feedback">{errors.unit_price}</div>}
-                            </div>
-                        </div>
-                    </div>
-                    <div className="mb-3">
-                        <label className="form-label">Tanggal</label>
-                        <DatePicker className="form-control"
-                            value={data.charge_date} onChange={e => setData('charge_date', e.target.value)} />
-                    </div>
-                </div>
-                <div className="modal-footer">
+        <Modal
+            title="Tambah Tagihan"
+            onClose={onClose}
+            footer={
+                <>
                     <button type="button" className="btn btn-outline-secondary" onClick={onClose}>Batal</button>
-                    <button type="submit" className="btn btn-primary" disabled={processing}>
+                    <button type="submit" form="folio-charge-form" className="btn btn-primary" disabled={processing}>
                         {processing ? <span className="spinner-border spinner-border-sm me-1" /> : null}
                         Tambah
                     </button>
+                </>
+            }
+        >
+            <form id="folio-charge-form" onSubmit={submit}>
+                <div className="mb-3">
+                    <label className="form-label">Jenis Tagihan <span className="text-danger">*</span></label>
+                    <select className={`form-select ${errors.charge_type ? 'is-invalid' : ''}`}
+                        value={data.charge_type} onChange={e => setData('charge_type', e.target.value)}>
+                        <option value="room">Kamar</option>
+                        <option value="fnb">F&amp;B</option>
+                        <option value="laundry">Laundry</option>
+                        <option value="extra_bed">Extra Bed</option>
+                        <option value="minibar">Minibar</option>
+                        <option value="other">Lainnya</option>
+                    </select>
+                    {errors.charge_type && <div className="invalid-feedback">{errors.charge_type}</div>}
+                </div>
+                <div className="mb-3">
+                    <label className="form-label">Deskripsi <span className="text-danger">*</span></label>
+                    <input type="text" className={`form-control ${errors.description ? 'is-invalid' : ''}`}
+                        value={data.description} onChange={e => setData('description', e.target.value)} />
+                    {errors.description && <div className="invalid-feedback">{errors.description}</div>}
+                </div>
+                <div className="row">
+                    <div className="col-md-6 mb-3">
+                        <label className="form-label">Qty <span className="text-danger">*</span></label>
+                        <input type="number" className={`form-control ${errors.quantity ? 'is-invalid' : ''}`}
+                            value={data.quantity} onChange={e => setData('quantity', e.target.value)} min="1" />
+                        {errors.quantity && <div className="invalid-feedback">{errors.quantity}</div>}
+                    </div>
+                    <div className="col-md-6 mb-3">
+                        <label className="form-label">Harga Satuan <span className="text-danger">*</span></label>
+                        <div className="input-group has-validation">
+                            <span className="input-group-text">Rp</span>
+                            <input type="number" className={`form-control ${errors.unit_price ? 'is-invalid' : ''}`}
+                                value={data.unit_price} onChange={e => setData('unit_price', e.target.value)} min="0" />
+                            {errors.unit_price && <div className="invalid-feedback">{errors.unit_price}</div>}
+                        </div>
+                    </div>
+                </div>
+                <div className="mb-0">
+                    <label className="form-label">Tanggal</label>
+                    <DatePicker className="form-control"
+                        value={data.charge_date} onChange={e => setData('charge_date', e.target.value)} />
                 </div>
             </form>
         </Modal>
@@ -108,50 +111,53 @@ function AddPaymentModal({ folio, onClose }) {
     }
 
     return (
-        <Modal title="Tambah Pembayaran" onClose={onClose}>
-            <form onSubmit={submit}>
-                <div className="modal-body">
-                    <div className="mb-3">
-                        <label className="form-label">Jenis <span className="text-danger">*</span></label>
-                        <select className={`form-select ${errors.payment_type ? 'is-invalid' : ''}`}
-                            value={data.payment_type} onChange={e => setData('payment_type', e.target.value)}>
-                            <option value="payment">Pembayaran</option>
-                            <option value="refund">Refund</option>
-                        </select>
-                        {errors.payment_type && <div className="invalid-feedback">{errors.payment_type}</div>}
-                    </div>
-                    <div className="mb-3">
-                        <label className="form-label">Metode <span className="text-danger">*</span></label>
-                        <select className={`form-select ${errors.payment_method ? 'is-invalid' : ''}`}
-                            value={data.payment_method} onChange={e => setData('payment_method', e.target.value)}>
-                            <option value="Cash">Cash / Tunai</option>
-                            <option value="Bank Transfer">Bank Transfer</option>
-                            <option value="Credit Card">Credit Card</option>
-                            <option value="E-Wallet">E-Wallet</option>
-                        </select>
-                        {errors.payment_method && <div className="invalid-feedback">{errors.payment_method}</div>}
-                    </div>
-                    <div className="mb-3">
-                        <label className="form-label">Jumlah <span className="text-danger">*</span></label>
-                        <div className="input-group has-validation">
-                            <span className="input-group-text">Rp</span>
-                            <input type="number" className={`form-control ${errors.amount ? 'is-invalid' : ''}`}
-                                value={data.amount} onChange={e => setData('amount', e.target.value)} min="1" step="1" />
-                            {errors.amount && <div className="invalid-feedback">{errors.amount}</div>}
-                        </div>
-                    </div>
-                    <div className="mb-3">
-                        <label className="form-label">Catatan</label>
-                        <textarea className="form-control" rows="2"
-                            value={data.notes} onChange={e => setData('notes', e.target.value)} />
-                    </div>
-                </div>
-                <div className="modal-footer">
+        <Modal
+            title="Tambah Pembayaran"
+            onClose={onClose}
+            footer={
+                <>
                     <button type="button" className="btn btn-outline-secondary" onClick={onClose}>Batal</button>
-                    <button type="submit" className="btn btn-success" disabled={processing}>
+                    <button type="submit" form="folio-payment-form" className="btn btn-success" disabled={processing}>
                         {processing ? <span className="spinner-border spinner-border-sm me-1" /> : null}
                         Simpan
                     </button>
+                </>
+            }
+        >
+            <form id="folio-payment-form" onSubmit={submit}>
+                <div className="mb-3">
+                    <label className="form-label">Jenis <span className="text-danger">*</span></label>
+                    <select className={`form-select ${errors.payment_type ? 'is-invalid' : ''}`}
+                        value={data.payment_type} onChange={e => setData('payment_type', e.target.value)}>
+                        <option value="payment">Pembayaran</option>
+                        <option value="refund">Refund</option>
+                    </select>
+                    {errors.payment_type && <div className="invalid-feedback">{errors.payment_type}</div>}
+                </div>
+                <div className="mb-3">
+                    <label className="form-label">Metode <span className="text-danger">*</span></label>
+                    <select className={`form-select ${errors.payment_method ? 'is-invalid' : ''}`}
+                        value={data.payment_method} onChange={e => setData('payment_method', e.target.value)}>
+                        <option value="Cash">Cash / Tunai</option>
+                        <option value="Bank Transfer">Bank Transfer</option>
+                        <option value="Credit Card">Credit Card</option>
+                        <option value="E-Wallet">E-Wallet</option>
+                    </select>
+                    {errors.payment_method && <div className="invalid-feedback">{errors.payment_method}</div>}
+                </div>
+                <div className="mb-3">
+                    <label className="form-label">Jumlah <span className="text-danger">*</span></label>
+                    <div className="input-group has-validation">
+                        <span className="input-group-text">Rp</span>
+                        <input type="number" className={`form-control ${errors.amount ? 'is-invalid' : ''}`}
+                            value={data.amount} onChange={e => setData('amount', e.target.value)} min="1" step="1" />
+                        {errors.amount && <div className="invalid-feedback">{errors.amount}</div>}
+                    </div>
+                </div>
+                <div className="mb-0">
+                    <label className="form-label">Catatan</label>
+                    <textarea className="form-control" rows="2"
+                        value={data.notes} onChange={e => setData('notes', e.target.value)} />
                 </div>
             </form>
         </Modal>

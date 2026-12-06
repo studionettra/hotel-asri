@@ -31,40 +31,43 @@ function UpdateStatusModal({ order, onClose }) {
     }
 
     return (
-        <Modal title={`Update Pesanan #${order.order_number}`} onClose={onClose}>
-            <form onSubmit={submit}>
-                <div className="modal-body">
-                    <div className="mb-3">
-                        <label className="form-label">Status *</label>
-                        <select className={`form-select ${errors.status ? 'is-invalid' : ''}`} value={data.status} onChange={e => setData('status', e.target.value)}>
-                            <option value="pending">Pending</option>
-                            <option value="preparing">Diproses</option>
-                            <option value="served">Disajikan</option>
-                            <option value="completed">Selesai</option>
-                            <option value="cancelled">Dibatalkan</option>
-                        </select>
-                        {errors.status && <div className="invalid-feedback">{errors.status}</div>}
-                    </div>
-                    {data.status === 'completed' && (
-                        <div className="mb-3">
-                            <label className="form-label">Metode Pembayaran</label>
-                            <select className={`form-select ${errors.payment_method ? 'is-invalid' : ''}`} value={data.payment_method} onChange={e => setData('payment_method', e.target.value)}>
-                                <option value="cash">Tunai</option>
-                                <option value="debit_card">Kartu Debit</option>
-                                <option value="credit_card">Kartu Kredit</option>
-                                <option value="transfer">Transfer</option>
-                                {order.room_id && <option value="room_charge">Tagih ke Kamar</option>}
-                            </select>
-                            {errors.payment_method && <div className="invalid-feedback">{errors.payment_method}</div>}
-                        </div>
-                    )}
-                </div>
-                <div className="modal-footer">
+        <Modal
+            title={`Update Pesanan #${order.order_number}`}
+            onClose={onClose}
+            footer={
+                <>
                     <button type="button" className="btn btn-outline-secondary" onClick={onClose}>Batal</button>
-                    <button type="submit" className="btn btn-primary" disabled={processing}>
+                    <button type="submit" form="fnb-order-update-form" className="btn btn-primary" disabled={processing}>
                         {processing ? <span className="spinner-border spinner-border-sm me-1" /> : null} Update
                     </button>
+                </>
+            }
+        >
+            <form id="fnb-order-update-form" onSubmit={submit}>
+                <div className={data.status === 'completed' ? 'mb-3' : 'mb-0'}>
+                    <label className="form-label">Status *</label>
+                    <select className={`form-select ${errors.status ? 'is-invalid' : ''}`} value={data.status} onChange={e => setData('status', e.target.value)}>
+                        <option value="pending">Pending</option>
+                        <option value="preparing">Diproses</option>
+                        <option value="served">Disajikan</option>
+                        <option value="completed">Selesai</option>
+                        <option value="cancelled">Dibatalkan</option>
+                    </select>
+                    {errors.status && <div className="invalid-feedback">{errors.status}</div>}
                 </div>
+                {data.status === 'completed' && (
+                    <div className="mb-0">
+                        <label className="form-label">Metode Pembayaran</label>
+                        <select className={`form-select ${errors.payment_method ? 'is-invalid' : ''}`} value={data.payment_method} onChange={e => setData('payment_method', e.target.value)}>
+                            <option value="cash">Tunai</option>
+                            <option value="debit_card">Kartu Debit</option>
+                            <option value="credit_card">Kartu Kredit</option>
+                            <option value="transfer">Transfer</option>
+                            {order.room_id && <option value="room_charge">Tagih ke Kamar</option>}
+                        </select>
+                        {errors.payment_method && <div className="invalid-feedback">{errors.payment_method}</div>}
+                    </div>
+                )}
             </form>
         </Modal>
     );
