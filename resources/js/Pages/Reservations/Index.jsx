@@ -1,10 +1,12 @@
 import { useState } from 'react';
-import { useForm, Link, router } from '@inertiajs/react';
+import { Link, router, usePage } from '@inertiajs/react';
 import AppLayout from '@/Layouts/AppLayout';
+import { confirmAction } from '@/utils/confirm';
 
 function formatTanggal(dateStr) {
     if (!dateStr) return '-';
-    const [y, m, d] = dateStr.split('-');
+    const s = String(dateStr).substring(0, 10);
+    const [y, m, d] = s.split('-');
     const months = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
     return `${parseInt(d)} ${months[parseInt(m) - 1]} ${y}`;
 }
@@ -20,18 +22,29 @@ const STATUS_LABELS = {
 };
 
 export default function Index({ reservations }) {
+    const { auth } = usePage().props;
+    const permissions = auth?.permissions ?? [];
+    const canCreate = permissions.includes('reservation.create');
+    const canUpdate = permissions.includes('reservation.update');
+    const canCancel = permissions.includes('reservation.cancel');
+
     const [search, setSearch] = useState('');
     const [filterStatus, setFilterStatus] = useState('');
 
-    function cancel(res) {
-        if (confirm(`Batalkan reservasi ${res.reservation_code}?`)) {
+    async function cancel(res) {
+        const ok = await confirmAction({
+            title: 'Batalkan Reservasi',
+            text: `Batalkan reservasi ${res.reservation_code}?`,
+            confirmText: 'Ya, Batalkan',
+        });
+        if (ok) {
             router.patch(route('reservations.cancel', res.id));
         }
     }
 
     const filtered = reservations.filter(r => {
-        const matchSearch = r.reservation_code.toLowerCase().includes(search.toLowerCase()) ||
-            r.guest?.full_name.toLowerCase().includes(search.toLowerCase());
+        const matchSearch = (r.reservation_code ?? '').toLowerCase().includes(search.toLowerCase()) ||
+            (r.guest?.full_name ?? '').toLowerCase().includes(search.toLowerCase());
         const matchStatus = !filterStatus || r.status === filterStatus;
         return matchSearch && matchStatus;
     });
@@ -41,9 +54,11 @@ export default function Index({ reservations }) {
             <div className="card">
                 <div className="card-header d-flex justify-content-between align-items-center">
                     <h4 className="card-title mb-0">Daftar Reservasi</h4>
-                    <Link href={route('availability.index')} className="btn btn-primary btn-sm">
-                        <i className="bi bi-plus-lg me-1"></i> Buat Reservasi Baru
-                    </Link>
+                    {canCreate && (
+                        <Link href={route('availability.index')} className="btn btn-primary btn-sm">
+                            <i className="bi bi-plus-lg me-1"></i> Buat Reservasi Baru
+                        </Link>
+                    )}
                 </div>
                 <div className="card-body">
                     <div className="d-flex gap-2 mb-3 flex-wrap">
@@ -82,7 +97,7 @@ export default function Index({ reservations }) {
                                         checked_out: 'bg-body-secondary text-secondary border border-secondary-subtle',
                                         cancelled: 'bg-danger bg-opacity-10 text-danger border border-danger-subtle',
                                         no_show: 'bg-warning bg-opacity-10 text-warning border border-warning-subtle',
-                                    }[r.status] || 'bg-light text-dark';
+                                    }[r.status] || 'bg-body-secondary text-body';
 
                                     return (
                                         <tr key={r.id}>
@@ -95,7 +110,7 @@ export default function Index({ reservations }) {
                                             <td><span className="text-body" style={{ fontSize: '0.85rem' }}>{r.room_type?.name}</span></td>
                                             <td className="text-center">
                                                 {r.room?.room_number ? (
-                                                    <span className="badge bg-light text-secondary border px-2 py-1">{r.room.room_number}</span>
+                                                    <span className="badge bg-body-secondary text-body border px-2 py-1">{r.room.room_number}</span>
                                                 ) : (
                                                     <span className="text-muted">—</span>
                                                 )}
@@ -110,17 +125,21 @@ export default function Index({ reservations }) {
                                             </td>
                                             <td className="text-center pe-4">
                                                 <div className="d-flex align-items-center justify-content-center gap-1">
-                                                    <Link href={route('reservations.show', r.id)} className="btn btn-icon btn-link text-info p-1 mb-0 border-0" title="Detail">
+                                                    <Link href={route('reservations.show', r.id)} className="btn btn-icon btn-link text-info p-1 mb-0 border-0" title="Detail" aria-label={`Detail reservasi ${r.reservation_code}`}>
                                                         <i className="bi bi-eye fs-6"></i>
                                                     </Link>
                                                     {['pending', 'confirmed'].includes(r.status) && (
                                                         <>
-                                                            <Link href={route('reservations.edit', r.id)} className="btn btn-icon btn-link text-warning p-1 mb-0 border-0" title="Edit">
-                                                                <i className="bi bi-pencil fs-6"></i>
-                                                            </Link>
-                                                            <button className="btn btn-icon btn-link text-danger p-1 mb-0 border-0" onClick={() => cancel(r)} title="Batalkan">
-                                                                <i className="bi bi-x-circle fs-6"></i>
-                                                            </button>
+                                                            {canUpdate && (
+                                                                <Link href={route('reservations.edit', r.id)} className="btn btn-icon btn-link text-warning p-1 mb-0 border-0" title="Edit" aria-label={`Edit reservasi ${r.reservation_code}`}>
+                                                                    <i className="bi bi-pencil fs-6"></i>
+                                                                </Link>
+                                                            )}
+                                                            {canCancel && (
+                                                                <button className="btn btn-icon btn-link text-danger p-1 mb-0 border-0" onClick={() => cancel(r)} title="Batalkan" aria-label={`Batalkan reservasi ${r.reservation_code}`}>
+                                                                    <i className="bi bi-x-circle fs-6"></i>
+                                                                </button>
+                                                            )}
                                                         </>
                                                     )}
                                                 </div>

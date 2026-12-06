@@ -1,26 +1,77 @@
+import { useEffect, useState } from 'react';
 import Chart from 'react-apexcharts';
 import StatCard from '@/Components/StatCard';
 
 export default function AdminDashboard({ data }) {
+    const [isDark, setIsDark] = useState(() => (
+        typeof document !== 'undefined' && document.documentElement.getAttribute('data-bs-theme') === 'dark'
+    ));
+
+    useEffect(() => {
+        const root = document.documentElement;
+        const observer = new MutationObserver(() => {
+            setIsDark(root.getAttribute('data-bs-theme') === 'dark');
+        });
+        observer.observe(root, { attributes: true, attributeFilter: ['data-bs-theme'] });
+        return () => observer.disconnect();
+    }, []);
+
+    const formatCurrency = (val) => new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(val);
+    const labelColor = isDark ? '#94a3b8' : '#64748b';
+    const gridColor = isDark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(0, 0, 0, 0.06)';
+
+    const baseChartConfig = {
+        theme: { mode: isDark ? 'dark' : 'light' },
+        grid: { borderColor: gridColor },
+        tooltip: { theme: isDark ? 'dark' : 'light' },
+    };
+
     const revenueChartOptions = {
-        chart: { type: 'line', height: 300, toolbar: { show: false } },
+        ...baseChartConfig,
+        chart: { type: 'line', height: 300, toolbar: { show: false }, background: 'transparent' },
         stroke: { curve: 'smooth', width: 3 },
         colors: ['#435ebe'],
-        xaxis: { categories: data.revenue_trend.categories },
+        xaxis: {
+            categories: data.revenue_trend.categories,
+            labels: { style: { colors: labelColor } },
+        },
+        yaxis: {
+            labels: {
+                style: { colors: labelColor },
+                formatter: (val) => formatCurrency(val),
+            },
+        },
+        tooltip: {
+            theme: isDark ? 'dark' : 'light',
+            y: { formatter: (val) => formatCurrency(val) },
+        },
         dataLabels: { enabled: false },
     };
 
     const occupancyChartOptions = {
-        chart: { type: 'area', height: 300, toolbar: { show: false } },
+        ...baseChartConfig,
+        chart: { type: 'area', height: 300, toolbar: { show: false }, background: 'transparent' },
         stroke: { curve: 'smooth', width: 2 },
         fill: { opacity: 0.3 },
         colors: ['#5ddab4'],
-        xaxis: { categories: data.occupancy_trend.categories },
-        yaxis: { max: 100, min: 0 },
+        xaxis: {
+            categories: data.occupancy_trend.categories,
+            labels: { style: { colors: labelColor } },
+        },
+        yaxis: {
+            max: 100,
+            min: 0,
+            labels: {
+                style: { colors: labelColor },
+                formatter: (val) => `${val}%`,
+            },
+        },
+        tooltip: {
+            theme: isDark ? 'dark' : 'light',
+            y: { formatter: (val) => `${val}%` },
+        },
         dataLabels: { enabled: false },
     };
-
-    const formatCurrency = (val) => new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(val);
 
     return (
         <div>

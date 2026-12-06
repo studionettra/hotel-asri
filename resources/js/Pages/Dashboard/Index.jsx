@@ -1,5 +1,4 @@
 import AppLayout from "@/Layouts/AppLayout";
-import { Head, usePage } from "@inertiajs/react";
 import AdminDashboard from "./Partials/AdminDashboard";
 import FODashboard from "./Partials/FODashboard";
 import HKDashboard from "./Partials/HKDashboard";
@@ -8,10 +7,6 @@ import FnBDashboard from "./Partials/FnBDashboard";
 export default function Index({ dashboardData }) {
     return (
         <AppLayout title="Dashboard Hotel Asri">
-            <Head title="Dashboard" />
-
-            <div className="page-heading">{/* <h3>Dashboard</h3> */}</div>
-
             <div className="page-content">
                 {dashboardData.admin && (
                     <section className="mb-5">
@@ -36,7 +31,7 @@ export default function Index({ dashboardData }) {
 
                 {dashboardData.fnb && (
                     <section className="mb-5">
-                        <h5 className="mb-3">Ringkasan F&B</h5>
+                        <h5 className="mb-3">Ringkasan F&amp;B</h5>
                         <FnBDashboard data={dashboardData.fnb} />
                     </section>
                 )}

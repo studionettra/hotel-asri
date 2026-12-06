@@ -1,12 +1,13 @@
 import { usePage, router } from '@inertiajs/react';
 import AppLayout from '@/Layouts/AppLayout';
+import { confirmAction } from '@/utils/confirm';
 
 const statusBadge = {
-    pending:   'bg-warning text-dark',
-    preparing: 'bg-primary',
-    served:    'bg-info text-dark',
-    completed: 'bg-success',
-    cancelled: 'bg-secondary',
+    pending:   'bg-warning-subtle text-warning-emphasis border border-warning-subtle',
+    preparing: 'bg-primary-subtle text-primary border border-primary-subtle',
+    served:    'bg-info-subtle text-info-emphasis border border-info-subtle',
+    completed: 'bg-success-subtle text-success border border-success-subtle',
+    cancelled: 'bg-secondary-subtle text-secondary border border-secondary-subtle',
 };
 
 const statusLabel = {
@@ -24,7 +25,15 @@ export default function Show({ order }) {
     const { auth } = usePage().props;
     const canUpdate = auth.permissions.includes('fnb.update');
 
-    function updateStatus(status, paymentMethod = null) {
+    async function updateStatus(status, paymentMethod = null) {
+        if (status === 'cancelled') {
+            const ok = await confirmAction({
+                title: 'Batalkan Pesanan',
+                text: `Batalkan pesanan ${order.order_number}?`,
+                confirmText: 'Ya, Batalkan',
+            });
+            if (!ok) return;
+        }
         router.put(route('fnb.orders.update', order.id), {
             status,
             payment_method: paymentMethod ?? order.payment_method,
@@ -135,9 +144,11 @@ export default function Show({ order }) {
                                         <button className="btn btn-success" onClick={() => updateStatus('completed', 'cash')}>
                                             <i className="bi bi-cash me-1" />Selesai (Tunai)
                                         </button>
-                                        <button className="btn btn-outline-success" onClick={() => updateStatus('completed', 'room_charge')}>
-                                            <i className="bi bi-house me-1" />Tagih ke Kamar
-                                        </button>
+                                        {order.room_id && (
+                                            <button className="btn btn-outline-success" onClick={() => updateStatus('completed', 'room_charge')}>
+                                                <i className="bi bi-house me-1" />Tagih ke Kamar
+                                            </button>
+                                        )}
                                     </>
                                 )}
                                 <button className="btn btn-outline-danger" onClick={() => updateStatus('cancelled')}>
@@ -176,7 +187,7 @@ export default function Show({ order }) {
                                         </tr>
                                     ))}
                                 </tbody>
-                                <tfoot className="table-light">
+                                <tfoot className="border-top">
                                     <tr>
                                         <td colSpan="4" className="text-end fw-bold">Total</td>
                                         <td className="text-end fw-bold text-success">

@@ -91,9 +91,11 @@ export default function FODashboard({ data }) {
                                                     <td>{res.guest?.full_name}</td>
                                                     <td>{res.room_type?.name}</td>
                                                     <td className="text-end">
-                                                        <Link href={route('folios.show', res.id)} className="btn btn-sm btn-outline-success me-2">
-                                                            Folio
-                                                        </Link>
+                                                        {res.check_in?.guest_folio && (
+                                                            <Link href={route('folios.show', res.check_in.guest_folio.id)} className="btn btn-sm btn-outline-success me-2">
+                                                                Folio
+                                                            </Link>
+                                                        )}
                                                         {res.check_in && (
                                                             <Link href={route('checkouts.create', res.check_in.id)} className="btn btn-sm btn-danger">
                                                                 Check-Out

@@ -1,4 +1,4 @@
-import { useForm } from '@inertiajs/react';
+import { useForm, Link } from '@inertiajs/react';
 import AppLayout from '@/Layouts/AppLayout';
 
 function hitungMalam(checkIn, checkOut) {
@@ -95,7 +95,7 @@ export default function Create({ reservation, availableRooms }) {
                                 <div className="row">
                                     <div className="col-md-6 mb-3">
                                         <label className="form-label">Jumlah Deposit</label>
-                                        <div className="input-group">
+                                        <div className="input-group has-validation">
                                             <span className="input-group-text">Rp</span>
                                             <input type="number"
                                                 className={`form-control ${errors.deposit_amount ? 'is-invalid' : ''}`}
@@ -131,7 +131,7 @@ export default function Create({ reservation, availableRooms }) {
                                             ? <><span className="spinner-border spinner-border-sm me-1" />Memproses...</>
                                             : <><i className="bi bi-box-arrow-in-right me-1" />Proses Check-In</>}
                                     </button>
-                                    <a href={route('reservations.show', reservation.id)} className="btn btn-light">Batal</a>
+                                    <Link href={route('reservations.show', reservation.id)} className="btn btn-outline-secondary">Batal</Link>
                                 </div>
                             </form>
                         </div>

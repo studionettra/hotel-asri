@@ -14,8 +14,8 @@ export default function FnBDashboard({ data }) {
             </div>
 
             <div className="row mt-3">
-                <div className="col-12">
-                    <Link href={route('fnb.orders.create')} className="btn btn-primary me-3">
+                <div className="col-12 d-flex flex-wrap gap-2">
+                    <Link href={route('fnb.orders.create')} className="btn btn-primary">
                         <i className="bi bi-plus-circle me-2"></i>Pesanan Baru
                     </Link>
                     <Link href={route('fnb.orders.index')} className="btn btn-outline-primary">

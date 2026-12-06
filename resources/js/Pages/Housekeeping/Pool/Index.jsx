@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { useForm, usePage, router } from '@inertiajs/react';
 import AppLayout from '@/Layouts/AppLayout';
+import Modal from '@/Components/Modal';
+import { confirmAction } from '@/utils/confirm';
 
 const statusBadge = {
     scheduled:   'bg-info-subtle text-info border border-info-subtle',
@@ -34,102 +36,98 @@ function CreateModal({ staffList, onClose }) {
     }
 
     return (
-        <div className="modal fade show d-block" tabIndex="-1" style={{ background: 'rgba(0,0,0,.5)' }}>
-            <div className="modal-dialog modal-lg">
-                <div className="modal-content">
-                    <div className="modal-header">
-                        <h5 className="modal-title">Tambah Log Maintenance Kolam</h5>
-                        <button type="button" className="btn-close" onClick={onClose} />
+        <Modal
+            title="Tambah Log Maintenance Kolam"
+            onClose={onClose}
+            size="modal-lg"
+            footer={
+                <>
+                    <button type="button" className="btn btn-outline-secondary" onClick={onClose}>Batal</button>
+                    <button type="submit" form="pool-create-form" className="btn btn-primary" disabled={processing}>
+                        {processing ? <span className="spinner-border spinner-border-sm me-1" /> : null} Simpan
+                    </button>
+                </>
+            }
+        >
+            <form id="pool-create-form" onSubmit={submit}>
+                <div className="row mb-3">
+                    <div className="col-md-4">
+                        <label className="form-label">Area Kolam *</label>
+                        <select className="form-select" value={data.pool_area} onChange={e => setData('pool_area', e.target.value)}>
+                            <option value="main">Utama</option>
+                            <option value="kids">Anak-anak</option>
+                            <option value="indoor">Indoor</option>
+                            <option value="jacuzzi">Jacuzzi</option>
+                        </select>
                     </div>
-                    <form onSubmit={submit}>
-                        <div className="modal-body">
-                            <div className="row mb-3">
-                                <div className="col-md-4">
-                                    <label className="form-label">Area Kolam *</label>
-                                    <select className="form-select" value={data.pool_area} onChange={e => setData('pool_area', e.target.value)}>
-                                        <option value="main">Utama</option>
-                                        <option value="kids">Anak-anak</option>
-                                        <option value="indoor">Indoor</option>
-                                        <option value="jacuzzi">Jacuzzi</option>
-                                    </select>
-                                </div>
-                                <div className="col-md-4">
-                                    <label className="form-label">Jenis Maintenance *</label>
-                                    <select className={`form-select ${errors.maintenance_type ? 'is-invalid' : ''}`}
-                                        value={data.maintenance_type} onChange={e => setData('maintenance_type', e.target.value)}>
-                                        <option value="cleaning">Pembersihan</option>
-                                        <option value="chemical_check">Cek Kimia</option>
-                                        <option value="equipment_check">Cek Peralatan</option>
-                                        <option value="repair">Perbaikan</option>
-                                        <option value="inspection">Inspeksi</option>
-                                    </select>
-                                    {errors.maintenance_type && <div className="invalid-feedback">{errors.maintenance_type}</div>}
-                                </div>
-                                <div className="col-md-4">
-                                    <label className="form-label">Jadwal</label>
-                                    <input type="datetime-local" className="form-control"
-                                        value={data.scheduled_at} onChange={e => setData('scheduled_at', e.target.value)} />
-                                </div>
-                            </div>
-                            <div className="row mb-3">
-                                <div className="col-md-4">
-                                    <label className="form-label">pH Level</label>
-                                    <input type="number" className={`form-control ${errors.ph_level ? 'is-invalid' : ''}`}
-                                        value={data.ph_level} onChange={e => setData('ph_level', e.target.value)}
-                                        min="0" max="14" step="0.01" placeholder="7.00" />
-                                    {errors.ph_level && <div className="invalid-feedback">{errors.ph_level}</div>}
-                                </div>
-                                <div className="col-md-4">
-                                    <label className="form-label">Klorin (ppm)</label>
-                                    <input type="number" className={`form-control ${errors.chlorine_level ? 'is-invalid' : ''}`}
-                                        value={data.chlorine_level} onChange={e => setData('chlorine_level', e.target.value)}
-                                        min="0" step="0.01" placeholder="1.50" />
-                                    {errors.chlorine_level && <div className="invalid-feedback">{errors.chlorine_level}</div>}
-                                </div>
-                                <div className="col-md-4">
-                                    <label className="form-label">Suhu (°C)</label>
-                                    <input type="number" className="form-control"
-                                        value={data.temperature} onChange={e => setData('temperature', e.target.value)}
-                                        step="0.1" placeholder="28.0" />
-                                </div>
-                            </div>
-                            <div className="mb-3">
-                                <label className="form-label">Ditugaskan ke</label>
-                                <select className="form-select" value={data.assigned_to} onChange={e => setData('assigned_to', e.target.value)}>
-                                    <option value="">-- Tidak Ditugaskan --</option>
-                                    {staffList.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
-                                </select>
-                            </div>
-                            <div className="row mb-3">
-                                <div className="col-md-6">
-                                    <label className="form-label">Temuan</label>
-                                    <textarea className="form-control" rows="3"
-                                        value={data.findings} onChange={e => setData('findings', e.target.value)}
-                                        placeholder="Kondisi kolam, masalah yang ditemukan..." />
-                                </div>
-                                <div className="col-md-6">
-                                    <label className="form-label">Tindakan</label>
-                                    <textarea className="form-control" rows="3"
-                                        value={data.action_taken} onChange={e => setData('action_taken', e.target.value)}
-                                        placeholder="Tindakan yang diambil..." />
-                                </div>
-                            </div>
-                        </div>
-                        <div className="modal-footer">
-                            <button type="button" className="btn btn-light" onClick={onClose}>Batal</button>
-                            <button type="submit" className="btn btn-primary" disabled={processing}>
-                                {processing ? <span className="spinner-border spinner-border-sm me-1" /> : null} Simpan
-                            </button>
-                        </div>
-                    </form>
+                    <div className="col-md-4">
+                        <label className="form-label">Jenis Maintenance *</label>
+                        <select className={`form-select ${errors.maintenance_type ? 'is-invalid' : ''}`}
+                            value={data.maintenance_type} onChange={e => setData('maintenance_type', e.target.value)}>
+                            <option value="cleaning">Pembersihan</option>
+                            <option value="chemical_check">Cek Kimia</option>
+                            <option value="equipment_check">Cek Peralatan</option>
+                            <option value="repair">Perbaikan</option>
+                            <option value="inspection">Inspeksi</option>
+                        </select>
+                        {errors.maintenance_type && <div className="invalid-feedback">{errors.maintenance_type}</div>}
+                    </div>
+                    <div className="col-md-4">
+                        <label className="form-label">Jadwal</label>
+                        <input type="datetime-local" className="form-control"
+                            value={data.scheduled_at} onChange={e => setData('scheduled_at', e.target.value)} />
+                    </div>
                 </div>
-            </div>
-        </div>
+                <div className="row mb-3">
+                    <div className="col-md-4">
+                        <label className="form-label">pH Level</label>
+                        <input type="number" className={`form-control ${errors.ph_level ? 'is-invalid' : ''}`}
+                            value={data.ph_level} onChange={e => setData('ph_level', e.target.value)}
+                            min="0" max="14" step="0.01" placeholder="7.00" />
+                        {errors.ph_level && <div className="invalid-feedback">{errors.ph_level}</div>}
+                    </div>
+                    <div className="col-md-4">
+                        <label className="form-label">Klorin (ppm)</label>
+                        <input type="number" className={`form-control ${errors.chlorine_level ? 'is-invalid' : ''}`}
+                            value={data.chlorine_level} onChange={e => setData('chlorine_level', e.target.value)}
+                            min="0" step="0.01" placeholder="1.50" />
+                        {errors.chlorine_level && <div className="invalid-feedback">{errors.chlorine_level}</div>}
+                    </div>
+                    <div className="col-md-4">
+                        <label className="form-label">Suhu (°C)</label>
+                        <input type="number" className="form-control"
+                            value={data.temperature} onChange={e => setData('temperature', e.target.value)}
+                            step="0.1" placeholder="28.0" />
+                    </div>
+                </div>
+                <div className="mb-3">
+                    <label className="form-label">Ditugaskan ke</label>
+                    <select className="form-select" value={data.assigned_to} onChange={e => setData('assigned_to', e.target.value)}>
+                        <option value="">-- Tidak Ditugaskan --</option>
+                        {staffList.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
+                    </select>
+                </div>
+                <div className="row mb-0">
+                    <div className="col-md-6">
+                        <label className="form-label">Temuan</label>
+                        <textarea className="form-control" rows="3"
+                            value={data.findings} onChange={e => setData('findings', e.target.value)}
+                            placeholder="Kondisi kolam, masalah yang ditemukan..." />
+                    </div>
+                    <div className="col-md-6">
+                        <label className="form-label">Tindakan</label>
+                        <textarea className="form-control" rows="3"
+                            value={data.action_taken} onChange={e => setData('action_taken', e.target.value)}
+                            placeholder="Tindakan yang diambil..." />
+                    </div>
+                </div>
+            </form>
+        </Modal>
     );
 }
 
 function UpdateModal({ log, staffList, onClose }) {
-    const { data, setData, put, processing } = useForm({
+    const { data, setData, put, processing, errors } = useForm({
         status:          log.status,
         ph_level:        log.ph_level ?? '',
         chlorine_level:  log.chlorine_level ?? '',
@@ -145,75 +143,76 @@ function UpdateModal({ log, staffList, onClose }) {
     }
 
     return (
-        <div className="modal fade show d-block" tabIndex="-1" style={{ background: 'rgba(0,0,0,.5)' }}>
-            <div className="modal-dialog modal-lg">
-                <div className="modal-content">
-                    <div className="modal-header">
-                        <h5 className="modal-title">Update Log — Kolam {poolAreaLabel[log.pool_area]}</h5>
-                        <button type="button" className="btn-close" onClick={onClose} />
+        <Modal
+            title={`Update Log — Kolam ${poolAreaLabel[log.pool_area]}`}
+            onClose={onClose}
+            size="modal-lg"
+            footer={
+                <>
+                    <button type="button" className="btn btn-outline-secondary" onClick={onClose}>Batal</button>
+                    <button type="submit" form="pool-update-form" className="btn btn-primary" disabled={processing}>
+                        {processing ? <span className="spinner-border spinner-border-sm me-1" /> : null} Update
+                    </button>
+                </>
+            }
+        >
+            <form id="pool-update-form" onSubmit={submit}>
+                <div className="row mb-3">
+                    <div className="col-md-4">
+                        <label className="form-label">Status *</label>
+                        <select className={`form-select ${errors.status ? 'is-invalid' : ''}`} value={data.status} onChange={e => setData('status', e.target.value)}>
+                            <option value="scheduled">Terjadwal</option>
+                            <option value="in_progress">Berlangsung</option>
+                            <option value="completed">Selesai</option>
+                            <option value="cancelled">Dibatalkan</option>
+                        </select>
+                        {errors.status && <div className="invalid-feedback">{errors.status}</div>}
                     </div>
-                    <form onSubmit={submit}>
-                        <div className="modal-body">
-                            <div className="row mb-3">
-                                <div className="col-md-4">
-                                    <label className="form-label">Status *</label>
-                                    <select className="form-select" value={data.status} onChange={e => setData('status', e.target.value)}>
-                                        <option value="scheduled">Terjadwal</option>
-                                        <option value="in_progress">Berlangsung</option>
-                                        <option value="completed">Selesai</option>
-                                        <option value="cancelled">Dibatalkan</option>
-                                    </select>
-                                </div>
-                                <div className="col-md-4">
-                                    <label className="form-label">pH Level</label>
-                                    <input type="number" className="form-control"
-                                        value={data.ph_level} onChange={e => setData('ph_level', e.target.value)}
-                                        min="0" max="14" step="0.01" />
-                                </div>
-                                <div className="col-md-4">
-                                    <label className="form-label">Klorin (ppm)</label>
-                                    <input type="number" className="form-control"
-                                        value={data.chlorine_level} onChange={e => setData('chlorine_level', e.target.value)}
-                                        min="0" step="0.01" />
-                                </div>
-                            </div>
-                            <div className="row mb-3">
-                                <div className="col-md-4">
-                                    <label className="form-label">Suhu (°C)</label>
-                                    <input type="number" className="form-control"
-                                        value={data.temperature} onChange={e => setData('temperature', e.target.value)} step="0.1" />
-                                </div>
-                                <div className="col-md-8">
-                                    <label className="form-label">Ditugaskan ke</label>
-                                    <select className="form-select" value={data.assigned_to} onChange={e => setData('assigned_to', e.target.value)}>
-                                        <option value="">-- Tidak Ditugaskan --</option>
-                                        {staffList.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
-                                    </select>
-                                </div>
-                            </div>
-                            <div className="row mb-3">
-                                <div className="col-md-6">
-                                    <label className="form-label">Temuan</label>
-                                    <textarea className="form-control" rows="3"
-                                        value={data.findings} onChange={e => setData('findings', e.target.value)} />
-                                </div>
-                                <div className="col-md-6">
-                                    <label className="form-label">Tindakan</label>
-                                    <textarea className="form-control" rows="3"
-                                        value={data.action_taken} onChange={e => setData('action_taken', e.target.value)} />
-                                </div>
-                            </div>
-                        </div>
-                        <div className="modal-footer">
-                            <button type="button" className="btn btn-light" onClick={onClose}>Batal</button>
-                            <button type="submit" className="btn btn-primary" disabled={processing}>
-                                {processing ? <span className="spinner-border spinner-border-sm me-1" /> : null} Update
-                            </button>
-                        </div>
-                    </form>
+                    <div className="col-md-4">
+                        <label className="form-label">pH Level</label>
+                        <input type="number" className={`form-control ${errors.ph_level ? 'is-invalid' : ''}`}
+                            value={data.ph_level} onChange={e => setData('ph_level', e.target.value)}
+                            min="0" max="14" step="0.01" />
+                        {errors.ph_level && <div className="invalid-feedback">{errors.ph_level}</div>}
+                    </div>
+                    <div className="col-md-4">
+                        <label className="form-label">Klorin (ppm)</label>
+                        <input type="number" className={`form-control ${errors.chlorine_level ? 'is-invalid' : ''}`}
+                            value={data.chlorine_level} onChange={e => setData('chlorine_level', e.target.value)}
+                            min="0" step="0.01" />
+                        {errors.chlorine_level && <div className="invalid-feedback">{errors.chlorine_level}</div>}
+                    </div>
                 </div>
-            </div>
-        </div>
+                <div className="row mb-3">
+                    <div className="col-md-4">
+                        <label className="form-label">Suhu (°C)</label>
+                        <input type="number" className={`form-control ${errors.temperature ? 'is-invalid' : ''}`}
+                            value={data.temperature} onChange={e => setData('temperature', e.target.value)} step="0.1" />
+                        {errors.temperature && <div className="invalid-feedback">{errors.temperature}</div>}
+                    </div>
+                    <div className="col-md-8">
+                        <label className="form-label">Ditugaskan ke</label>
+                        <select className={`form-select ${errors.assigned_to ? 'is-invalid' : ''}`} value={data.assigned_to} onChange={e => setData('assigned_to', e.target.value)}>
+                            <option value="">-- Tidak Ditugaskan --</option>
+                            {staffList.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
+                        </select>
+                        {errors.assigned_to && <div className="invalid-feedback">{errors.assigned_to}</div>}
+                    </div>
+                </div>
+                <div className="row mb-0">
+                    <div className="col-md-6">
+                        <label className="form-label">Temuan</label>
+                        <textarea className="form-control" rows="3"
+                            value={data.findings} onChange={e => setData('findings', e.target.value)} />
+                    </div>
+                    <div className="col-md-6">
+                        <label className="form-label">Tindakan</label>
+                        <textarea className="form-control" rows="3"
+                            value={data.action_taken} onChange={e => setData('action_taken', e.target.value)} />
+                    </div>
+                </div>
+            </form>
+        </Modal>
     );
 }
 
@@ -231,8 +230,13 @@ export default function Index({ logs, staffList, filters }) {
     }
 
     function deleteLog(id) {
-        if (!confirm('Hapus log maintenance ini?')) return;
-        router.delete(route('pool.destroy', id));
+        confirmAction({
+            title: 'Hapus Log Maintenance?',
+            text: 'Log maintenance kolam ini akan dihapus secara permanen.',
+            confirmText: 'Ya, Hapus',
+        }).then((confirmed) => {
+            if (confirmed) router.delete(route('pool.destroy', id));
+        });
     }
 
     return (
@@ -302,7 +306,7 @@ export default function Index({ logs, staffList, filters }) {
                             )}
                             {logs.data.map(log => (
                                 <tr key={log.id} className="align-middle">
-                                    <td style={{ paddingLeft: '1.5rem' }}><span className="badge bg-light text-dark border">{poolAreaLabel[log.pool_area]}</span></td>
+                                    <td style={{ paddingLeft: '1.5rem' }}><span className="badge bg-body-secondary text-body border">{poolAreaLabel[log.pool_area]}</span></td>
                                     <td>{maintenanceTypeLabel[log.maintenance_type]}</td>
                                     <td><span className={`badge ${statusBadge[log.status]} px-2 py-1`}>{statusLabel[log.status]}</span></td>
                                     <td className="text-center font-monospace">{log.ph_level ?? '—'}</td>
@@ -313,12 +317,12 @@ export default function Index({ logs, staffList, filters }) {
                                     <td className="text-end" style={{ paddingRight: '1.5rem' }}>
                                         <div className="d-inline-flex gap-1">
                                             {canUpdate && (
-                                                <button className="btn btn-sm btn-light border-0 text-primary" onClick={() => setEditLog(log)}>
+                                                <button className="btn btn-sm btn-outline-primary border-0" onClick={() => setEditLog(log)} aria-label={`Update log kolam ${poolAreaLabel[log.pool_area]}`}>
                                                     <i className="bi bi-pencil" />
                                                 </button>
                                             )}
                                             {canDelete && (
-                                                <button className="btn btn-sm btn-light border-0 text-danger" onClick={() => deleteLog(log.id)}>
+                                                <button className="btn btn-sm btn-outline-danger border-0" onClick={() => deleteLog(log.id)} aria-label={`Hapus log kolam ${poolAreaLabel[log.pool_area]}`}>
                                                     <i className="bi bi-trash" />
                                                 </button>
                                             )}

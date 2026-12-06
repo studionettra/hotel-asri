@@ -1,17 +1,21 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Head, router, usePage, Link } from '@inertiajs/react';
 import Sidebar from '@/Components/Sidebar';
 import Swal from 'sweetalert2';
 
 export default function AppLayout({ children, title, breadcrumbs = [] }) {
     const { auth, flash } = usePage().props;
-    const [isSidebarActive, setIsSidebarActive] = useState(true);
+    const [isSidebarActive, setIsSidebarActive] = useState(() => (typeof window !== 'undefined' ? window.innerWidth >= 1200 : true));
+    const wasDesktopRef = useRef(typeof window !== 'undefined' ? window.innerWidth >= 1200 : true);
 
     useEffect(() => {
         const checkWidth = () => {
-            setIsSidebarActive(window.innerWidth >= 1200);
+            const isDesktop = window.innerWidth >= 1200;
+            if (isDesktop !== wasDesktopRef.current) {
+                wasDesktopRef.current = isDesktop;
+                setIsSidebarActive(isDesktop);
+            }
         };
-        checkWidth();
         window.addEventListener('resize', checkWidth);
         return () => window.removeEventListener('resize', checkWidth);
     }, []);
@@ -70,7 +74,7 @@ export default function AppLayout({ children, title, breadcrumbs = [] }) {
                     <header>
                         <nav className="navbar navbar-expand navbar-light navbar-top">
                             <div className="container-fluid">
-                                <a href="#" className="burger-btn d-inline-flex align-items-center justify-content-center d-xl-none" onClick={(e) => { e.preventDefault(); setIsSidebarActive(!isSidebarActive); }}>
+                                <a href="#" className="burger-btn d-inline-flex align-items-center justify-content-center d-xl-none" aria-label="Buka navigasi" onClick={(e) => { e.preventDefault(); setIsSidebarActive(!isSidebarActive); }}>
                                     <i className="bi bi-justify fs-3"></i>
                                 </a>
 
@@ -82,7 +86,7 @@ export default function AppLayout({ children, title, breadcrumbs = [] }) {
                                 <div className="collapse navbar-collapse" id="navbarSupportedContent">
                                     <ul className="navbar-nav ms-auto mb-lg-0">
                                         <li className="nav-item dropdown me-3">
-                                            <a className="nav-link active dropdown-toggle text-gray-600 d-inline-flex align-items-center" href="#" data-bs-toggle="dropdown" data-bs-display="static" aria-expanded="false">
+                                            <a className="nav-link active dropdown-toggle text-body-secondary d-inline-flex align-items-center" href="#" aria-label="Notifikasi" data-bs-toggle="dropdown" data-bs-display="static" aria-expanded="false">
                                                 <i className="bi bi-bell fs-4"></i>
                                                 {auth?.notifications?.length > 0 && (
                                                     <span className="badge badge-notification bg-danger">{auth.notifications.length}</span>
@@ -138,8 +142,8 @@ export default function AppLayout({ children, title, breadcrumbs = [] }) {
                                         <a href="#" data-bs-toggle="dropdown" aria-expanded="false">
                                             <div className="user-menu d-flex">
                                                 <div className="user-name text-end me-3">
-                                                    <h6 className="mb-0 text-gray-600">{auth?.user?.name}</h6>
-                                                    <p className="mb-0 text-sm text-gray-600">{auth?.roles?.[0] ? auth.roles[0].replace(/_/g, ' ').toUpperCase() : 'USER'}</p>
+                                                    <h6 className="mb-0 text-body">{auth?.user?.name}</h6>
+                                                    <p className="mb-0 text-sm text-body-secondary">{auth?.roles?.[0] ? auth.roles[0].replace(/_/g, ' ').toUpperCase() : 'USER'}</p>
                                                 </div>
                                                 <div className="user-img d-flex align-items-center">
                                                     <div className="avatar avatar-md">
@@ -150,7 +154,7 @@ export default function AppLayout({ children, title, breadcrumbs = [] }) {
                                         </a>
                                         <ul className="dropdown-menu dropdown-menu-end" aria-labelledby="dropdownMenuButton" style={{ minWidth: '11rem' }}>
                                             <li>
-                                                <h6 className="dropdown-header">Halo, {auth?.user?.name.split(' ')[0]}!</h6>
+                                                <h6 className="dropdown-header">Halo, {auth?.user?.name?.split(' ')[0] || 'Pengguna'}!</h6>
                                             </li>
                                             <li><Link className="dropdown-item" href={route('profile.edit')}><i className="icon-mid bi bi-person me-2"></i> Profil</Link></li>
                                             <li>
@@ -183,7 +187,7 @@ export default function AppLayout({ children, title, breadcrumbs = [] }) {
                                                                 aria-current={i === breadcrumbs.length - 1 ? 'page' : undefined}
                                                             >
                                                                 {crumb.href && i < breadcrumbs.length - 1
-                                                                    ? <a href={crumb.href}>{crumb.label}</a>
+                                                                    ? <Link href={crumb.href}>{crumb.label}</Link>
                                                                     : crumb.label
                                                                 }
                                                             </li>

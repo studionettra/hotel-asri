@@ -75,7 +75,7 @@ export default function Index({ logs, users, filters }) {
                                     <td><small>{new Date(log.created_at).toLocaleString('id-ID')}</small></td>
                                     <td>
                                         {log.causer
-                                            ? <span className="badge bg-light text-dark">{log.causer.name}</span>
+                                            ? <span className="badge bg-body-secondary text-body border">{log.causer.name}</span>
                                             : <span className="text-muted">System</span>
                                         }
                                     </td>

@@ -1,6 +1,8 @@
 import { useState } from 'react';
-import { useForm, router } from '@inertiajs/react';
+import { useForm, usePage, router } from '@inertiajs/react';
 import AppLayout from '@/Layouts/AppLayout';
+import Modal from '@/Components/Modal';
+import { confirmAction } from '@/utils/confirm';
 
 const FACILITY_PRESETS = [
     'AC', 'TV', 'WiFi', 'Kamar Mandi Dalam', 'Hot Water', 'Bathtub', 'Shower',
@@ -41,7 +43,7 @@ function FacilityInput({ value, onChange }) {
                         <span key={f} className="badge bg-primary d-flex align-items-center gap-1" style={{ fontSize: '0.8rem' }}>
                             {f}
                             <button type="button" className="btn-close btn-close-white"
-                                style={{ fontSize: '0.5rem' }} onClick={() => remove(f)} />
+                                style={{ fontSize: '0.5rem' }} onClick={() => remove(f)} aria-label={`Hapus fasilitas ${f}`} />
                         </span>
                     ))}
                 </div>
@@ -50,7 +52,7 @@ function FacilityInput({ value, onChange }) {
             <div className="input-group input-group-sm mb-2">
                 <input type="text" className="form-control" placeholder="Ketik fasilitas + Enter"
                     value={input} onChange={e => setInput(e.target.value)} onKeyDown={handleKey} />
-                <button type="button" className="btn btn-outline-primary" onClick={() => add(input)} disabled={!input.trim()}>
+                <button type="button" className="btn btn-outline-primary" onClick={() => add(input)} disabled={!input.trim()} aria-label="Tambah fasilitas">
                     <i className="bi bi-plus" />
                 </button>
             </div>
@@ -74,7 +76,7 @@ function FacilityBadges({ facilities }) {
     return (
         <div className="d-flex flex-wrap gap-1">
             {facilities.map(f => (
-                <span key={f} className="badge bg-light text-dark border" style={{ fontSize: '0.7rem' }}>
+                <span key={f} className="badge bg-body-secondary text-body border" style={{ fontSize: '0.7rem' }}>
                     <i className="bi bi-check-circle-fill text-success me-1" style={{ fontSize: '0.6rem' }} />
                     {f}
                 </span>
@@ -99,65 +101,65 @@ function EditModal({ rt, onClose }) {
     }
 
     return (
-        <div className="modal fade show d-block" tabIndex="-1" style={{ background: 'rgba(0,0,0,.5)' }}>
-            <div className="modal-dialog modal-lg">
-                <div className="modal-content">
-                    <div className="modal-header">
-                        <h5 className="modal-title">Edit Tipe Kamar — {rt.name}</h5>
-                        <button type="button" className="btn-close" onClick={onClose} />
+        <Modal
+            title={`Edit Tipe Kamar — ${rt.name}`}
+            onClose={onClose}
+            size="modal-lg"
+            footer={
+                <>
+                    <button type="button" className="btn btn-outline-secondary" onClick={onClose}>Batal</button>
+                    <button type="submit" form="room-type-edit-form" className="btn btn-primary" disabled={form.processing}>
+                        {form.processing ? <span className="spinner-border spinner-border-sm me-1" /> : null} Simpan
+                    </button>
+                </>
+            }
+        >
+            <form id="room-type-edit-form" onSubmit={submit}>
+                <div className="row mb-3">
+                    <div className="col-md-3">
+                        <label className="form-label">Kode *</label>
+                        <input type="text" className={`form-control ${form.errors.code ? 'is-invalid' : ''}`}
+                            value={form.data.code} onChange={e => form.setData('code', e.target.value)} required />
+                        {form.errors.code && <div className="invalid-feedback">{form.errors.code}</div>}
                     </div>
-                    <form onSubmit={submit}>
-                        <div className="modal-body">
-                            <div className="row mb-3">
-                                <div className="col-md-3">
-                                    <label className="form-label">Kode *</label>
-                                    <input type="text" className={`form-control ${form.errors.code ? 'is-invalid' : ''}`}
-                                        value={form.data.code} onChange={e => form.setData('code', e.target.value)} required />
-                                    {form.errors.code && <div className="invalid-feedback">{form.errors.code}</div>}
-                                </div>
-                                <div className="col-md-5">
-                                    <label className="form-label">Nama *</label>
-                                    <input type="text" className={`form-control ${form.errors.name ? 'is-invalid' : ''}`}
-                                        value={form.data.name} onChange={e => form.setData('name', e.target.value)} required />
-                                    {form.errors.name && <div className="invalid-feedback">{form.errors.name}</div>}
-                                </div>
-                                <div className="col-md-2">
-                                    <label className="form-label">Kapasitas *</label>
-                                    <input type="number" className={`form-control ${form.errors.max_capacity ? 'is-invalid' : ''}`}
-                                        value={form.data.max_capacity} onChange={e => form.setData('max_capacity', e.target.value)} min="1" required />
-                                    {form.errors.max_capacity && <div className="invalid-feedback">{form.errors.max_capacity}</div>}
-                                </div>
-                                <div className="col-md-2">
-                                    <label className="form-label">Harga (Rp) *</label>
-                                    <input type="number" className={`form-control ${form.errors.base_price ? 'is-invalid' : ''}`}
-                                        value={form.data.base_price} onChange={e => form.setData('base_price', e.target.value)} min="0" required />
-                                    {form.errors.base_price && <div className="invalid-feedback">{form.errors.base_price}</div>}
-                                </div>
-                            </div>
-                            <div className="mb-3">
-                                <label className="form-label">Deskripsi</label>
-                                <textarea className="form-control" rows="2"
-                                    value={form.data.description} onChange={e => form.setData('description', e.target.value)} />
-                            </div>
-                            <div className="mb-3">
-                                <label className="form-label">Fasilitas</label>
-                                <FacilityInput value={form.data.facilities} onChange={v => form.setData('facilities', v)} />
-                            </div>
-                        </div>
-                        <div className="modal-footer">
-                            <button type="button" className="btn btn-light" onClick={onClose}>Batal</button>
-                            <button type="submit" className="btn btn-primary" disabled={form.processing}>
-                                {form.processing ? <span className="spinner-border spinner-border-sm me-1" /> : null} Simpan
-                            </button>
-                        </div>
-                    </form>
+                    <div className="col-md-5">
+                        <label className="form-label">Nama *</label>
+                        <input type="text" className={`form-control ${form.errors.name ? 'is-invalid' : ''}`}
+                            value={form.data.name} onChange={e => form.setData('name', e.target.value)} required />
+                        {form.errors.name && <div className="invalid-feedback">{form.errors.name}</div>}
+                    </div>
+                    <div className="col-md-2">
+                        <label className="form-label">Kapasitas *</label>
+                        <input type="number" className={`form-control ${form.errors.max_capacity ? 'is-invalid' : ''}`}
+                            value={form.data.max_capacity} onChange={e => form.setData('max_capacity', e.target.value)} min="1" required />
+                        {form.errors.max_capacity && <div className="invalid-feedback">{form.errors.max_capacity}</div>}
+                    </div>
+                    <div className="col-md-2">
+                        <label className="form-label">Harga (Rp) *</label>
+                        <input type="number" className={`form-control ${form.errors.base_price ? 'is-invalid' : ''}`}
+                            value={form.data.base_price} onChange={e => form.setData('base_price', e.target.value)} min="0" required />
+                        {form.errors.base_price && <div className="invalid-feedback">{form.errors.base_price}</div>}
+                    </div>
                 </div>
-            </div>
-        </div>
+                <div className="mb-3">
+                    <label className="form-label">Deskripsi</label>
+                    <textarea className="form-control" rows="2"
+                        value={form.data.description} onChange={e => form.setData('description', e.target.value)} />
+                </div>
+                <div className="mb-0">
+                    <label className="form-label">Fasilitas</label>
+                    <FacilityInput value={form.data.facilities} onChange={v => form.setData('facilities', v)} />
+                </div>
+            </form>
+        </Modal>
     );
 }
 
 export default function Index({ roomTypes }) {
+    const { auth } = usePage().props;
+    const canCreate = auth.permissions.includes('room-type.create');
+    const canUpdate = auth.permissions.includes('room-type.update');
+    const canDelete = auth.permissions.includes('room-type.delete');
     const [editTarget, setEditTarget] = useState(null);
 
     const form = useForm({
@@ -171,9 +173,13 @@ export default function Index({ roomTypes }) {
     }
 
     function destroy(rt) {
-        if (confirm(`Hapus tipe kamar "${rt.name}"?`)) {
-            router.delete(route('room-types.destroy', rt.id));
-        }
+        confirmAction({
+            title: 'Hapus Tipe Kamar?',
+            text: `Tipe kamar "${rt.name}" akan dihapus secara permanen.`,
+            confirmText: 'Ya, Hapus',
+        }).then((confirmed) => {
+            if (confirmed) router.delete(route('room-types.destroy', rt.id));
+        });
     }
 
     const fmt = v => new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(v);
@@ -184,6 +190,7 @@ export default function Index({ roomTypes }) {
 
             <div className="row">
                 {/* Add Form */}
+                {canCreate && (
                 <div className="col-md-4">
                     <div className="card">
                         <div className="card-header"><h4 className="card-title">Tambah Tipe Kamar</h4></div>
@@ -215,7 +222,7 @@ export default function Index({ roomTypes }) {
                                     </div>
                                     <div className="col-6">
                                         <label className="form-label">Harga/Malam <span className="text-danger">*</span></label>
-                                        <div className="input-group">
+                                        <div className="input-group has-validation">
                                             <span className="input-group-text">Rp</span>
                                             <input type="number" className={`form-control ${form.errors.base_price ? 'is-invalid' : ''}`}
                                                 placeholder="500000" value={form.data.base_price} min="0"
@@ -243,9 +250,10 @@ export default function Index({ roomTypes }) {
                         </div>
                     </div>
                 </div>
+                )}
 
                 {/* List */}
-                <div className="col-md-8">
+                <div className={canCreate ? 'col-md-8' : 'col-12'}>
                     <div className="card">
                         <div className="card-header"><h4 className="card-title">Daftar Tipe Kamar</h4></div>
                         <div className="table-responsive">
@@ -259,12 +267,12 @@ export default function Index({ roomTypes }) {
                                         <th className="text-end" style={{ width: '18%', minWidth: '120px' }}>Harga/Malam</th>
                                         <th style={{ width: '22%', minWidth: '180px' }}>Fasilitas</th>
                                         <th className="text-center" style={{ width: '7%', minWidth: '70px' }}>Kamar</th>
-                                        <th style={{ width: '8%', minWidth: '80px', paddingRight: '1.25rem' }}>Aksi</th>
+                                        {(canUpdate || canDelete) && <th style={{ width: '8%', minWidth: '80px', paddingRight: '1.25rem' }}>Aksi</th>}
                                     </tr>
                                 </thead>
                                 <tbody>
                                     {roomTypes.length === 0 && (
-                                        <tr><td colSpan="8" className="text-center text-muted py-4">Belum ada tipe kamar.</td></tr>
+                                        <tr><td colSpan={canUpdate || canDelete ? 8 : 7} className="text-center text-muted py-4">Belum ada tipe kamar.</td></tr>
                                     )}
                                     {roomTypes.map((rt, i) => (
                                         <tr key={rt.id}>
@@ -283,16 +291,22 @@ export default function Index({ roomTypes }) {
                                                 <FacilityBadges facilities={rt.facilities} />
                                             </td>
                                             <td className="text-center">{rt.rooms_count ?? 0}</td>
-                                            <td>
-                                                <div className="d-flex gap-1">
-                                                    <button className="btn btn-sm btn-outline-primary" onClick={() => setEditTarget(rt)}>
-                                                        <i className="bi bi-pencil" />
-                                                    </button>
-                                                    <button className="btn btn-sm btn-outline-danger" onClick={() => destroy(rt)}>
-                                                        <i className="bi bi-trash" />
-                                                    </button>
-                                                </div>
-                                            </td>
+                                            {(canUpdate || canDelete) && (
+                                                <td>
+                                                    <div className="d-flex gap-1">
+                                                        {canUpdate && (
+                                                            <button className="btn btn-sm btn-outline-primary" onClick={() => setEditTarget(rt)} aria-label={`Edit tipe kamar ${rt.name}`}>
+                                                                <i className="bi bi-pencil" />
+                                                            </button>
+                                                        )}
+                                                        {canDelete && (
+                                                            <button className="btn btn-sm btn-outline-danger" onClick={() => destroy(rt)} aria-label={`Hapus tipe kamar ${rt.name}`}>
+                                                                <i className="bi bi-trash" />
+                                                            </button>
+                                                        )}
+                                                    </div>
+                                                </td>
+                                            )}
                                         </tr>
                                     ))}
                                 </tbody>

@@ -7,22 +7,34 @@ export default function DatePicker({ value, onChange, min, max, className = '', 
     const inputRef = useRef(null);
     const fpRef = useRef(null);
 
+    const normalizeDateStr = (val) => {
+        if (!val) return '';
+        return String(val).substring(0, 10);
+    };
+
     // Format Y-m-d to d/m/Y for flatpickr display
     const getDisplayValue = (val) => {
-        if (!val) return '';
-        const parts = val.split('-');
+        const s = normalizeDateStr(val);
+        if (!s) return '';
+        const parts = s.split('-');
         if (parts.length === 3) {
             return `${parts[2]}/${parts[1]}/${parts[0]}`;
         }
-        return val;
+        return s;
     };
 
-    // Safely parse Y-m-d to Date object to avoid flatpickr leap year parsing bug
+    // Safely parse Y-m-d to local Date object
     const parseToDateObj = (val) => {
-        if (!val) return null;
-        const parts = val.split('-');
+        const s = normalizeDateStr(val);
+        if (!s) return null;
+        const parts = s.split('-');
         if (parts.length === 3) {
-            return new Date(parts[0], parts[1] - 1, parts[2]);
+            const y = Number(parts[0]);
+            const m = Number(parts[1]);
+            const d = Number(parts[2]);
+            if (y && m && d) {
+                return new Date(y, m - 1, d);
+            }
         }
         return null;
     };
@@ -34,7 +46,7 @@ export default function DatePicker({ value, onChange, min, max, className = '', 
 
     useEffect(() => {
         if (!inputRef.current) return;
-        
+
         fpRef.current = flatpickr(inputRef.current, {
             locale: Indonesian,
             dateFormat: 'd/m/Y',
@@ -54,7 +66,7 @@ export default function DatePicker({ value, onChange, min, max, className = '', 
                         onChangeRef.current({ target: { value: '' } });
                     }
                 }
-            }
+            },
         });
 
         return () => {
@@ -64,7 +76,6 @@ export default function DatePicker({ value, onChange, min, max, className = '', 
         };
     }, []);
 
-    // Effect to update flatpickr if value or constraints change externally
     useEffect(() => {
         if (fpRef.current && value !== undefined) {
             fpRef.current.setDate(parseToDateObj(value), false);
@@ -72,18 +83,22 @@ export default function DatePicker({ value, onChange, min, max, className = '', 
     }, [value]);
 
     useEffect(() => {
-        if (fpRef.current && min) fpRef.current.set('minDate', parseToDateObj(min));
+        if (fpRef.current) {
+            fpRef.current.set('minDate', min ? parseToDateObj(min) : null);
+        }
     }, [min]);
 
     useEffect(() => {
-        if (fpRef.current && max) fpRef.current.set('maxDate', parseToDateObj(max));
+        if (fpRef.current) {
+            fpRef.current.set('maxDate', max ? parseToDateObj(max) : null);
+        }
     }, [max]);
 
     return (
-        <input 
-            type="text" 
+        <input
+            type="text"
             ref={inputRef}
-            className={`form-control ${className}`}
+            className={`form-control ${className}`.trim()}
             defaultValue={getDisplayValue(value)}
             {...props}
         />

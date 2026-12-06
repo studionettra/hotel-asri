@@ -1,4 +1,4 @@
-import { router } from '@inertiajs/react';
+import { router, usePage } from '@inertiajs/react';
 import { useState } from 'react';
 import Swal from 'sweetalert2';
 import AppLayout from '@/Layouts/AppLayout';
@@ -69,6 +69,10 @@ function RoomCard({ room, nights, showFloor, isSelected, onSelect, onConfigChang
         <div className="col">
             <div
                 className={`card h-100 shadow-sm position-relative ${isSelected ? 'border-primary' : ''} ${isAvailable ? '' : 'bg-body-tertiary'}`}
+                role={isAvailable ? 'button' : undefined}
+                tabIndex={isAvailable ? 0 : undefined}
+                aria-pressed={isAvailable ? isSelected : undefined}
+                aria-label={isAvailable ? `Pilih Kamar ${room.room_number} (${room.room_type?.name})` : undefined}
                 style={{
                     cursor: isAvailable ? 'pointer' : 'default',
                     transition: 'transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease',
@@ -76,6 +80,12 @@ function RoomCard({ room, nights, showFloor, isSelected, onSelect, onConfigChang
                     boxShadow: isSelected ? '0 0 0 0.25rem rgba(var(--bs-primary-rgb), 0.15)' : undefined,
                 }}
                 onClick={() => { if (isAvailable && onSelect) onSelect(room); }}
+                onKeyDown={(e) => {
+                    if (isAvailable && onSelect && (e.key === 'Enter' || e.key === ' ')) {
+                        e.preventDefault();
+                        onSelect(room);
+                    }
+                }}
             >
                 {isSelected && (
                     <span
@@ -127,13 +137,15 @@ function RoomCard({ room, nights, showFloor, isSelected, onSelect, onConfigChang
                                     <span key={idx} className="badge bg-body-secondary text-body-secondary fw-normal" style={{ fontSize: '0.7rem' }}>{f}</span>
                                 ))}
                                 {!showFacilities && room.room_type.facilities.length > 2 && (
-                                    <span
-                                        className="badge bg-primary-subtle text-primary fw-semibold"
+                                    <button
+                                        type="button"
+                                        className="badge bg-primary-subtle text-primary fw-semibold border-0"
                                         style={{ fontSize: '0.7rem', cursor: 'pointer' }}
                                         onClick={(e) => { e.stopPropagation(); setShowFacilities(true); }}
+                                        aria-label={`Tampilkan ${room.room_type.facilities.length - 2} fasilitas lainnya`}
                                     >
                                         +{room.room_type.facilities.length - 2}
-                                    </span>
+                                    </button>
                                 )}
                             </>
                         ) : <span className="text-body-secondary" style={{ fontSize: '0.75rem' }}>—</span>}
@@ -169,11 +181,21 @@ function RoomCard({ room, nights, showFloor, isSelected, onSelect, onConfigChang
 }
 
 
+function nextDayStr(dateStr) {
+    if (!dateStr) return '';
+    const [y, m, d] = String(dateStr).substring(0, 10).split('-').map(Number);
+    if (!y || !m || !d) return '';
+    const next = new Date(y, m - 1, d + 1);
+    return `${next.getFullYear()}-${String(next.getMonth() + 1).padStart(2, '0')}-${String(next.getDate()).padStart(2, '0')}`;
+}
+
 export default function Index({ floors, filters, summary }) {
+    const { errors } = usePage().props;
     const [selectedRooms, setSelectedRooms] = useState([]);
     const [checkIn, setCheckIn] = useState(filters.checkIn);
     const [checkOut, setCheckOut] = useState(filters.checkOut);
     const [sortBy, setSortBy] = useState(filters.sortBy || 'floor');
+    const [isFiltering, setIsFiltering] = useState(false);
 
     function handleSelectRoom(room) {
         setSelectedRooms(prev => {
@@ -191,7 +213,9 @@ export default function Index({ floors, filters, summary }) {
                 });
                 return prev;
             }
-            return [...prev, { id: room.id, extrabed: false, breakfast: room.room_type?.name?.toLowerCase().includes('breakfast') || false, room }];
+            const hasBreakfastFacility = Array.isArray(room.room_type?.facilities) && room.room_type.facilities.some(f => f.toLowerCase().includes('breakfast') || f.toLowerCase().includes('sarapan'));
+            const includedBreakfast = hasBreakfastFacility || room.room_type?.name?.toLowerCase().includes('breakfast') || false;
+            return [...prev, { id: room.id, extrabed: false, breakfast: includedBreakfast, room }];
         });
     }
 
@@ -203,11 +227,16 @@ export default function Index({ floors, filters, summary }) {
 
     function applyFilter(e) {
         e.preventDefault();
+        setSelectedRooms([]);
+        setIsFiltering(true);
         router.get(route('availability.index'), {
             check_in:  checkIn,
             check_out: checkOut,
             sort:      sortBy,
-        }, { preserveState: true });
+        }, {
+            preserveState: true,
+            onFinish: () => setIsFiltering(false),
+        });
     }
 
     // Flatten all rooms for sort view
@@ -257,11 +286,17 @@ export default function Index({ floors, filters, summary }) {
                     <form onSubmit={applyFilter} className="row g-3 align-items-end">
                         <div className="col-12 col-md-6 col-lg-3">
                             <label className="form-label small fw-semibold text-body-secondary mb-1">Check-In</label>
-                            <DatePicker value={checkIn} onChange={e => setCheckIn(e.target.value)} />
+                            <DatePicker value={checkIn} onChange={e => {
+                                const val = e.target.value;
+                                setCheckIn(val);
+                                if (val && (!checkOut || val >= checkOut)) {
+                                    setCheckOut(nextDayStr(val));
+                                }
+                            }} />
                         </div>
                         <div className="col-12 col-md-6 col-lg-3">
                             <label className="form-label small fw-semibold text-body-secondary mb-1">Check-Out</label>
-                            <DatePicker value={checkOut} min={checkIn} onChange={e => setCheckOut(e.target.value)} />
+                            <DatePicker value={checkOut} min={nextDayStr(checkIn)} onChange={e => setCheckOut(e.target.value)} />
                         </div>
                         <div className="col-12 col-md-6 col-lg-3">
                             <label className="form-label small fw-semibold text-body-secondary mb-1">Urutkan</label>
@@ -274,11 +309,17 @@ export default function Index({ floors, filters, summary }) {
                             </select>
                         </div>
                         <div className="col-12 col-md-6 col-lg-3">
-                            <button type="submit" className="btn btn-primary w-100 m-0 fw-semibold">
-                                <i className="bi bi-search me-2"></i>Tampilkan
+                            <button type="submit" className="btn btn-primary w-100 m-0 fw-semibold" disabled={isFiltering}>
+                                {isFiltering ? <span className="spinner-border spinner-border-sm me-2" /> : <i className="bi bi-search me-2"></i>}
+                                Tampilkan
                             </button>
                         </div>
                     </form>
+                    {Object.keys(errors || {}).length > 0 && (
+                        <div className="alert alert-danger mt-3 mb-0 py-2 small">
+                            {Object.values(errors).join(' ')}
+                        </div>
+                    )}
                 </div>
             </div>
 
@@ -370,8 +411,8 @@ export default function Index({ floors, filters, summary }) {
             {/* Sticky Checkout Bar */}
             {selectedRooms.length > 0 && (
                 <>
-                    <div style={{ height: 96 }}></div>
-                    <div className="position-fixed bottom-0 start-0 end-0 bg-body border-top p-3 z-3" style={{ boxShadow: '0 -0.5rem 1.5rem rgba(0, 0, 0, 0.08)' }}>
+                    <div style={{ height: 120 }}></div>
+                    <div className="position-fixed bottom-0 start-0 end-0 bg-body border-top p-3 z-3 availability-checkout-bar" style={{ boxShadow: '0 -0.5rem 1.5rem rgba(0, 0, 0, 0.08)' }}>
                         <div className="container-fluid d-flex flex-wrap justify-content-between align-items-center gap-3">
                             <div className="d-flex align-items-center gap-3">
                                 <div className="icon-badge icon-badge-primary rounded-circle" style={{ width: 48, height: 48 }}>

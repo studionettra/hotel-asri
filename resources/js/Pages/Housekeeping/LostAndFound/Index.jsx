@@ -1,13 +1,23 @@
 import { useState } from 'react';
-import { useForm, router } from '@inertiajs/react';
+import { useForm, usePage, router } from '@inertiajs/react';
 import AppLayout from '@/Layouts/AppLayout';
 import DatePicker from '@/Components/DatePicker';
+import Modal from '@/Components/Modal';
+import { confirmAction } from '@/utils/confirm';
+
+const getTodayStr = () => {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+};
 
 export default function Index({ items, rooms, filters }) {
+    const { auth } = usePage().props;
+    const canCreate = auth.permissions.includes('housekeeping.create');
+    const canUpdate = auth.permissions.includes('housekeeping.update');
     const [showCreate, setShowCreate] = useState(false);
 
     const storeForm = useForm({
-        room_id: '', found_date: new Date().toISOString().split('T')[0],
+        room_id: '', found_date: getTodayStr(),
         found_time: new Date().toTimeString().substring(0, 5),
         item_description: '', location_found: '', attendant_name: '', status: 'stored'
     });
@@ -20,8 +30,16 @@ export default function Index({ items, rooms, filters }) {
     }
 
     function changeStatus(item, newStatus) {
-        if (!confirm(`Ubah status menjadi ${newStatus}?`)) return;
-        router.put(route('housekeeping.lost-and-found.update', item.id), { status: newStatus });
+        const label = newStatus === 'claimed' ? 'Sudah Diambil (Claimed)' : 'Dibuang (Disposed)';
+        confirmAction({
+            title: 'Ubah Status Barang Temuan?',
+            text: `Ubah status "${item.item_description}" menjadi ${label}?`,
+            icon: 'question',
+            confirmText: 'Ya, Ubah Status',
+            confirmButtonColor: newStatus === 'claimed' ? '#198754' : '#dc3545',
+        }).then((confirmed) => {
+            if (confirmed) router.put(route('housekeeping.lost-and-found.update', item.id), { status: newStatus });
+        });
     }
 
     return (
@@ -29,9 +47,11 @@ export default function Index({ items, rooms, filters }) {
             <div className="card">
                 <div className="card-header d-flex justify-content-between align-items-center">
                     <h4 className="card-title mb-0">Daftar Barang Temuan</h4>
-                    <button className="btn btn-primary btn-sm" onClick={() => setShowCreate(true)}>
-                        <i className="bi bi-plus-lg me-1"></i> Lapor Barang Ditemukan
-                    </button>
+                    {canCreate && (
+                        <button className="btn btn-primary btn-sm" onClick={() => setShowCreate(true)}>
+                            <i className="bi bi-plus-lg me-1"></i> Lapor Barang Ditemukan
+                        </button>
+                    )}
                 </div>
                 <div className="card-body">
                     <div className="row mb-3">
@@ -62,12 +82,12 @@ export default function Index({ items, rooms, filters }) {
                                 {items.data.map(item => (
                                     <tr key={item.id} className="align-middle">
                                         <td style={{ paddingLeft: '1.5rem' }}>
-                                            <span className="text-dark fw-medium">{new Date(item.found_date).toLocaleDateString('id-ID')}</span>
+                                            <span className="text-body fw-medium">{new Date(item.found_date).toLocaleDateString('id-ID')}</span>
                                             <br/>
                                             <small className="text-muted">{item.found_time}</small>
                                         </td>
                                         <td>
-                                            <span className="fw-semibold text-dark-emphasis">{item.room ? `Kamar ${item.room.room_number}` : (item.location_found || 'Area Umum')}</span>
+                                            <span className="fw-semibold text-body">{item.room ? `Kamar ${item.room.room_number}` : (item.location_found || 'Area Umum')}</span>
                                         </td>
                                         <td>{item.item_description}</td>
                                         <td>{item.attendant_name || item.reporter?.name || '-'}</td>
@@ -77,12 +97,12 @@ export default function Index({ items, rooms, filters }) {
                                             </span>
                                         </td>
                                         <td className="text-end" style={{ paddingRight: '1.5rem' }}>
-                                            {item.status === 'stored' && (
+                                            {item.status === 'stored' && canUpdate && (
                                                 <div className="d-inline-flex gap-1">
-                                                    <button className="btn btn-sm btn-light border-0 text-success" onClick={() => changeStatus(item, 'claimed')} title="Tandai Diambil">
+                                                    <button className="btn btn-sm btn-outline-success border-0" onClick={() => changeStatus(item, 'claimed')} title="Tandai Diambil" aria-label={`Tandai ${item.item_description} sudah diambil`}>
                                                         <i className="bi bi-check2-circle"></i>
                                                     </button>
-                                                    <button className="btn btn-sm btn-light border-0 text-secondary" onClick={() => changeStatus(item, 'disposed')} title="Buang">
+                                                    <button className="btn btn-sm btn-outline-secondary border-0" onClick={() => changeStatus(item, 'disposed')} title="Buang" aria-label={`Tandai ${item.item_description} dibuang`}>
                                                         <i className="bi bi-trash"></i>
                                                     </button>
                                                 </div>
@@ -94,62 +114,78 @@ export default function Index({ items, rooms, filters }) {
                         </table>
                     </div>
                 </div>
+                {items.last_page > 1 && (
+                    <div className="card-footer d-flex justify-content-between align-items-center flex-wrap gap-2">
+                        <small className="text-muted">Menampilkan {items.from}–{items.to} dari {items.total} barang</small>
+                        <div className="d-flex gap-1">
+                            {items.links.map((link, i) => (
+                                <button key={i} className={`btn btn-sm ${link.active ? 'btn-primary' : 'btn-outline-secondary'}`}
+                                    disabled={!link.url}
+                                    onClick={() => link.url && router.get(link.url, {}, { preserveState: true })}
+                                    dangerouslySetInnerHTML={{ __html: link.label }} />
+                            ))}
+                        </div>
+                    </div>
+                )}
             </div>
 
             {/* Create Modal */}
             {showCreate && (
-                <div className="modal show d-block" tabIndex="-1" style={{ background: 'rgba(0,0,0,.5)' }}>
-                    <div className="modal-dialog">
-                        <div className="modal-content">
-                            <form onSubmit={submitStore}>
-                                <div className="modal-header">
-                                    <h5 className="modal-title">Form Lapor Lost & Found</h5>
-                                    <button type="button" className="btn-close" onClick={() => setShowCreate(false)}></button>
-                                </div>
-                                <div className="modal-body">
-                                    <div className="mb-3 row">
-                                        <div className="col">
-                                            <label className="form-label">Tanggal</label>
-                                            <DatePicker className="form-control" required
-                                                value={storeForm.data.found_date} onChange={e => storeForm.setData('found_date', e.target.value)} />
-                                        </div>
-                                        <div className="col">
-                                            <label className="form-label">Waktu (AM/PM)</label>
-                                            <input type="time" className="form-control" required
-                                                value={storeForm.data.found_time} onChange={e => storeForm.setData('found_time', e.target.value)} />
-                                        </div>
-                                    </div>
-                                    <div className="mb-3">
-                                        <label className="form-label">Kamar (Opsional)</label>
-                                        <select className="form-select" value={storeForm.data.room_id} onChange={e => storeForm.setData('room_id', e.target.value)}>
-                                            <option value="">-- Bukan di Kamar --</option>
-                                            {rooms.map(r => <option key={r.id} value={r.id}>{r.room_number}</option>)}
-                                        </select>
-                                    </div>
-                                    <div className="mb-3">
-                                        <label className="form-label">Lokasi Penemuan (jika bukan kamar)</label>
-                                        <input type="text" className="form-control" placeholder="Contoh: Lobi Utama"
-                                            value={storeForm.data.location_found} onChange={e => storeForm.setData('location_found', e.target.value)} />
-                                    </div>
-                                    <div className="mb-3">
-                                        <label className="form-label">Nama Attendant / Penemu</label>
-                                        <input type="text" className="form-control"
-                                            value={storeForm.data.attendant_name} onChange={e => storeForm.setData('attendant_name', e.target.value)} />
-                                    </div>
-                                    <div className="mb-3">
-                                        <label className="form-label">Deskripsi Barang <span className="text-danger">*</span></label>
-                                        <textarea className="form-control" rows="3" required
-                                            value={storeForm.data.item_description} onChange={e => storeForm.setData('item_description', e.target.value)} />
-                                    </div>
-                                </div>
-                                <div className="modal-footer">
-                                    <button type="button" className="btn btn-secondary" onClick={() => setShowCreate(false)}>Batal</button>
-                                    <button type="submit" className="btn btn-primary" disabled={storeForm.processing}>Simpan</button>
-                                </div>
-                            </form>
+                <Modal
+                    title="Form Lapor Lost & Found"
+                    onClose={() => setShowCreate(false)}
+                    footer={
+                        <>
+                            <button type="button" className="btn btn-outline-secondary" onClick={() => setShowCreate(false)}>Batal</button>
+                            <button type="submit" form="lost-found-create-form" className="btn btn-primary" disabled={storeForm.processing}>
+                                {storeForm.processing ? <span className="spinner-border spinner-border-sm me-1" /> : null} Simpan
+                            </button>
+                        </>
+                    }
+                >
+                    <form id="lost-found-create-form" onSubmit={submitStore}>
+                        <div className="mb-3 row">
+                            <div className="col">
+                                <label className="form-label">Tanggal</label>
+                                <DatePicker className={`form-control ${storeForm.errors.found_date ? 'is-invalid' : ''}`} required
+                                    value={storeForm.data.found_date} onChange={e => storeForm.setData('found_date', e.target.value)} />
+                                {storeForm.errors.found_date && <div className="invalid-feedback d-block">{storeForm.errors.found_date}</div>}
+                            </div>
+                            <div className="col">
+                                <label className="form-label">Waktu</label>
+                                <input type="time" className={`form-control ${storeForm.errors.found_time ? 'is-invalid' : ''}`} required
+                                    value={storeForm.data.found_time} onChange={e => storeForm.setData('found_time', e.target.value)} />
+                                {storeForm.errors.found_time && <div className="invalid-feedback">{storeForm.errors.found_time}</div>}
+                            </div>
                         </div>
-                    </div>
-                </div>
+                        <div className="mb-3">
+                            <label className="form-label">Kamar (Opsional)</label>
+                            <select className={`form-select ${storeForm.errors.room_id ? 'is-invalid' : ''}`} value={storeForm.data.room_id} onChange={e => storeForm.setData('room_id', e.target.value)}>
+                                <option value="">-- Bukan di Kamar --</option>
+                                {rooms.map(r => <option key={r.id} value={r.id}>{r.room_number}</option>)}
+                            </select>
+                            {storeForm.errors.room_id && <div className="invalid-feedback">{storeForm.errors.room_id}</div>}
+                        </div>
+                        <div className="mb-3">
+                            <label className="form-label">Lokasi Penemuan (jika bukan kamar)</label>
+                            <input type="text" className={`form-control ${storeForm.errors.location_found ? 'is-invalid' : ''}`} placeholder="Contoh: Lobi Utama"
+                                value={storeForm.data.location_found} onChange={e => storeForm.setData('location_found', e.target.value)} />
+                            {storeForm.errors.location_found && <div className="invalid-feedback">{storeForm.errors.location_found}</div>}
+                        </div>
+                        <div className="mb-3">
+                            <label className="form-label">Nama Attendant / Penemu</label>
+                            <input type="text" className={`form-control ${storeForm.errors.attendant_name ? 'is-invalid' : ''}`}
+                                value={storeForm.data.attendant_name} onChange={e => storeForm.setData('attendant_name', e.target.value)} />
+                            {storeForm.errors.attendant_name && <div className="invalid-feedback">{storeForm.errors.attendant_name}</div>}
+                        </div>
+                        <div className="mb-0">
+                            <label className="form-label">Deskripsi Barang <span className="text-danger">*</span></label>
+                            <textarea className={`form-control ${storeForm.errors.item_description ? 'is-invalid' : ''}`} rows="3" required
+                                value={storeForm.data.item_description} onChange={e => storeForm.setData('item_description', e.target.value)} />
+                            {storeForm.errors.item_description && <div className="invalid-feedback">{storeForm.errors.item_description}</div>}
+                        </div>
+                    </form>
+                </Modal>
             )}
         </AppLayout>
     );

@@ -24,8 +24,8 @@ const MENU = [
         icon: 'bi-person-lines-fill',
         permission: ['reservation.view', 'guest.view', 'checkin.create', 'checkout.create', 'folio.view'],
         children: [
-            { label: 'Ketersediaan Kamar', icon: 'bi-grid-3x3-gap-fill', route: 'availability.index', activeRoutes: ['availability.*', 'bookings.checkin'], permission: 'reservation.view' },
-            { label: 'Reservasi', icon: 'bi-calendar-check-fill', route: 'reservations.index', activeRoutes: ['reservations.*', 'check-ins.*', 'check-outs.*', 'folios.*'], permission: 'reservation.view' },
+            { label: 'Ketersediaan Kamar', icon: 'bi-grid-3x3-gap-fill', route: 'availability.index', activeRoutes: ['availability.*', 'bookings.*'], permission: 'reservation.view' },
+            { label: 'Reservasi', icon: 'bi-calendar-check-fill', route: 'reservations.index', activeRoutes: ['reservations.*', 'checkins.*', 'checkouts.*', 'folios.*'], permission: 'reservation.view' },
             { label: 'Tamu', icon: 'bi-people-fill', route: 'guests.index', permission: 'guest.view' },
         ],
     },
@@ -75,16 +75,19 @@ export default function Sidebar({ isActive = true, onToggle }) {
     const permissions = auth?.permissions ?? [];
     const currentPath = ziggy?.location ?? '';
 
-    // Theme toggle logic
-    const [theme, setTheme] = useState('light');
+    // Theme toggle logic (read synchronously to avoid flash)
+    const [theme, setTheme] = useState(() => {
+        if (typeof window !== 'undefined') {
+            return localStorage.getItem('theme') || 'light';
+        }
+        return 'light';
+    });
 
     useEffect(() => {
-        const storedTheme = localStorage.getItem('theme') || 'light';
-        setTheme(storedTheme);
-        document.documentElement.setAttribute('data-bs-theme', storedTheme);
+        document.documentElement.setAttribute('data-bs-theme', theme);
         document.body.classList.remove('light', 'dark');
-        document.body.classList.add(storedTheme);
-    }, []);
+        document.body.classList.add(theme);
+    }, [theme]);
 
     const toggleTheme = (newTheme) => {
         setTheme(newTheme);
@@ -141,7 +144,7 @@ export default function Sidebar({ isActive = true, onToggle }) {
                             </Link>
                         </div>
                         <div className="toggler">
-                            <a href="#" className="sidebar-hide d-xl-none d-block fs-3" onClick={(e) => { e.preventDefault(); if (onToggle) onToggle(); }}>
+                            <a href="#" className="sidebar-hide d-xl-none d-block fs-3" aria-label="Tutup menu" onClick={(e) => { e.preventDefault(); if (onToggle) onToggle(); }}>
                                 <i className="bi bi-x bi-middle text-muted"></i>
                             </a>
                         </div>

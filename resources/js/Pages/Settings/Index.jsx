@@ -49,59 +49,63 @@ export default function Index({ settings }) {
                         </div>
                         <div className="card-body">
                             <div className="row">
-                                {items.map(setting => (
-                                    <div key={setting.key} className="col-md-6 mb-3">
-                                        <label className="form-label">{setting.label ?? setting.key}</label>
-                                        {setting.key === 'hotel_stars' ? (
-                                            <select
-                                                className="form-select"
-                                                value={getValue(setting.key)}
-                                                onChange={e => setValue(setting.key, e.target.value)}
-                                                disabled={!canUpdate}
-                                            >
-                                                {[1, 2, 3, 4, 5].map(n => (
-                                                    <option key={n} value={String(n)}>{n} Bintang</option>
-                                                ))}
-                                            </select>
-                                        ) : setting.key === 'currency' ? (
-                                            <select
-                                                className="form-select"
-                                                value={getValue(setting.key)}
-                                                onChange={e => setValue(setting.key, e.target.value)}
-                                                disabled={!canUpdate}
-                                            >
-                                                <option value="IDR">IDR — Rupiah</option>
-                                                <option value="USD">USD — Dollar</option>
-                                                <option value="SGD">SGD — Singapore Dollar</option>
-                                            </select>
-                                        ) : setting.key === 'hotel_address' ? (
-                                            <textarea
-                                                className="form-control"
-                                                rows="2"
-                                                value={getValue(setting.key)}
-                                                onChange={e => setValue(setting.key, e.target.value)}
-                                                disabled={!canUpdate}
-                                            />
-                                        ) : (
-                                            <input
-                                                type={
-                                                    setting.key.includes('password') ? 'password' :
-                                                    setting.key.includes('port') || setting.key.includes('rate') || setting.key.includes('days') ? 'number' :
-                                                    setting.key.includes('time') ? 'time' :
-                                                    setting.key.includes('email') ? 'email' :
-                                                    'text'
-                                                }
-                                                className={`form-control ${errors[setting.key] ? 'is-invalid' : ''}`}
-                                                value={getValue(setting.key)}
-                                                onChange={e => setValue(setting.key, e.target.value)}
-                                                disabled={!canUpdate}
-                                            />
-                                        )}
-                                        {errors[setting.key] && (
-                                            <div className="invalid-feedback">{errors[setting.key]}</div>
-                                        )}
-                                    </div>
-                                ))}
+                                {items.map(setting => {
+                                    const errIdx = data.settings.findIndex(s => s.key === setting.key);
+                                    const fieldError = errIdx >= 0 ? errors[`settings.${errIdx}.value`] : null;
+                                    return (
+                                        <div key={setting.key} className="col-md-6 mb-3">
+                                            <label className="form-label">{setting.label ?? setting.key}</label>
+                                            {setting.key === 'hotel_stars' ? (
+                                                <select
+                                                    className={`form-select ${fieldError ? 'is-invalid' : ''}`}
+                                                    value={getValue(setting.key)}
+                                                    onChange={e => setValue(setting.key, e.target.value)}
+                                                    disabled={!canUpdate}
+                                                >
+                                                    {[1, 2, 3, 4, 5].map(n => (
+                                                        <option key={n} value={String(n)}>{n} Bintang</option>
+                                                    ))}
+                                                </select>
+                                            ) : setting.key === 'currency' ? (
+                                                <select
+                                                    className={`form-select ${fieldError ? 'is-invalid' : ''}`}
+                                                    value={getValue(setting.key)}
+                                                    onChange={e => setValue(setting.key, e.target.value)}
+                                                    disabled={!canUpdate}
+                                                >
+                                                    <option value="IDR">IDR — Rupiah</option>
+                                                    <option value="USD">USD — Dollar</option>
+                                                    <option value="SGD">SGD — Singapore Dollar</option>
+                                                </select>
+                                            ) : setting.key === 'hotel_address' ? (
+                                                <textarea
+                                                    className={`form-control ${fieldError ? 'is-invalid' : ''}`}
+                                                    rows="2"
+                                                    value={getValue(setting.key)}
+                                                    onChange={e => setValue(setting.key, e.target.value)}
+                                                    disabled={!canUpdate}
+                                                />
+                                            ) : (
+                                                <input
+                                                    type={
+                                                        setting.key.includes('password') ? 'password' :
+                                                        setting.key.includes('port') || setting.key.includes('rate') || setting.key.includes('days') ? 'number' :
+                                                        setting.key.includes('time') ? 'time' :
+                                                        setting.key.includes('email') ? 'email' :
+                                                        'text'
+                                                    }
+                                                    className={`form-control ${fieldError ? 'is-invalid' : ''}`}
+                                                    value={getValue(setting.key)}
+                                                    onChange={e => setValue(setting.key, e.target.value)}
+                                                    disabled={!canUpdate}
+                                                />
+                                            )}
+                                            {fieldError && (
+                                                <div className="invalid-feedback d-block">{fieldError}</div>
+                                            )}
+                                        </div>
+                                    );
+                                })}
                             </div>
                         </div>
                     </div>

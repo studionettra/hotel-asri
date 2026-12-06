@@ -13,8 +13,8 @@ export default function HKDashboard({ data }) {
             </div>
 
             <div className="row">
-                <div className="col-12">
-                    <Link href={route('housekeeping.tasks.index')} className="btn btn-outline-primary me-3">
+                <div className="col-12 d-flex flex-wrap gap-2">
+                    <Link href={route('housekeeping.tasks.index')} className="btn btn-outline-primary">
                         <i className="bi bi-arrow-right-circle me-2"></i>Ke Tugas Pembersihan
                     </Link>
                     <Link href={route('laundry.index')} className="btn btn-outline-primary">

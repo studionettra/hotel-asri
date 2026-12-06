@@ -1,8 +1,13 @@
 import { useState } from 'react';
-import { useForm, router } from '@inertiajs/react';
+import { useForm, usePage, router } from '@inertiajs/react';
 import AppLayout from '@/Layouts/AppLayout';
+import Modal from '@/Components/Modal';
+import { confirmAction } from '@/utils/confirm';
 
 export default function Index({ loans, rooms, filters }) {
+    const { auth } = usePage().props;
+    const canCreate = auth.permissions.includes('housekeeping.create');
+    const canUpdate = auth.permissions.includes('housekeeping.update');
     const [showCreate, setShowCreate] = useState(false);
 
     const storeForm = useForm({
@@ -17,8 +22,15 @@ export default function Index({ loans, rooms, filters }) {
     }
 
     function returnItem(loan) {
-        if (!confirm(`Tandai barang ${loan.item_type} telah dikembalikan?`)) return;
-        router.put(route('housekeeping.guest-loans.update', loan.id), { status: 'returned' });
+        confirmAction({
+            title: 'Tandai Barang Dikembalikan?',
+            text: `Tandai barang "${loan.item_type}" untuk kamar ${loan.room?.room_number ?? '-'} telah dikembalikan?`,
+            icon: 'question',
+            confirmText: 'Ya, Sudah Kembali',
+            confirmButtonColor: '#198754',
+        }).then((confirmed) => {
+            if (confirmed) router.put(route('housekeeping.guest-loans.update', loan.id), { status: 'returned' });
+        });
     }
 
     return (
@@ -26,9 +38,11 @@ export default function Index({ loans, rooms, filters }) {
             <div className="card">
                 <div className="card-header d-flex justify-content-between align-items-center">
                     <h4 className="card-title mb-0">Daftar Peminjaman Barang</h4>
-                    <button className="btn btn-primary btn-sm" onClick={() => setShowCreate(true)}>
-                        <i className="bi bi-plus-lg me-1"></i> Input Peminjaman
-                    </button>
+                    {canCreate && (
+                        <button className="btn btn-primary btn-sm" onClick={() => setShowCreate(true)}>
+                            <i className="bi bi-plus-lg me-1"></i> Input Peminjaman
+                        </button>
+                    )}
                 </div>
                 <div className="card-body">
                     <div className="row mb-3">
@@ -59,7 +73,7 @@ export default function Index({ loans, rooms, filters }) {
                                 {loans.data.length === 0 && <tr><td colSpan={8} className="text-center text-muted py-5 fs-6">Belum ada peminjaman barang.</td></tr>}
                                 {loans.data.map(loan => (
                                     <tr key={loan.id} className="align-middle">
-                                        <td style={{ paddingLeft: '1.5rem' }}><span className="fw-bold text-dark">{loan.room?.room_number}</span></td>
+                                        <td style={{ paddingLeft: '1.5rem' }}><span className="fw-bold text-body">{loan.room?.room_number}</span></td>
                                         <td>{loan.item_type}</td>
                                         <td className="text-muted small">{new Date(loan.loan_date).toLocaleString('id-ID', { dateStyle: 'short', timeStyle: 'short' })}</td>
                                         <td className="text-muted small">{loan.return_date ? new Date(loan.return_date).toLocaleString('id-ID', { dateStyle: 'short', timeStyle: 'short' }) : '-'}</td>
@@ -71,8 +85,8 @@ export default function Index({ loans, rooms, filters }) {
                                         </td>
                                         <td>{loan.notes || '-'}</td>
                                         <td className="text-end" style={{ paddingRight: '1.5rem' }}>
-                                            {loan.status === 'borrowed' && (
-                                                <button className="btn btn-sm btn-light border-0 text-success" onClick={() => returnItem(loan)} title="Tandai Dikembalikan">
+                                            {loan.status === 'borrowed' && canUpdate && (
+                                                <button className="btn btn-sm btn-outline-success border-0" onClick={() => returnItem(loan)} title="Tandai Dikembalikan" aria-label={`Tandai ${loan.item_type} dikembalikan`}>
                                                     <i className="bi bi-check2-circle me-1"></i> Selesai
                                                 </button>
                                             )}
@@ -83,51 +97,65 @@ export default function Index({ loans, rooms, filters }) {
                         </table>
                     </div>
                 </div>
+                {loans.last_page > 1 && (
+                    <div className="card-footer d-flex justify-content-between align-items-center flex-wrap gap-2">
+                        <small className="text-muted">Menampilkan {loans.from}–{loans.to} dari {loans.total} peminjaman</small>
+                        <div className="d-flex gap-1">
+                            {loans.links.map((link, i) => (
+                                <button key={i} className={`btn btn-sm ${link.active ? 'btn-primary' : 'btn-outline-secondary'}`}
+                                    disabled={!link.url}
+                                    onClick={() => link.url && router.get(link.url, {}, { preserveState: true })}
+                                    dangerouslySetInnerHTML={{ __html: link.label }} />
+                            ))}
+                        </div>
+                    </div>
+                )}
             </div>
 
             {/* Create Modal */}
             {showCreate && (
-                <div className="modal show d-block" tabIndex="-1" style={{ background: 'rgba(0,0,0,.5)' }}>
-                    <div className="modal-dialog">
-                        <div className="modal-content">
-                            <form onSubmit={submitStore}>
-                                <div className="modal-header">
-                                    <h5 className="modal-title">Form Peminjaman Barang (Guest Loan)</h5>
-                                    <button type="button" className="btn-close" onClick={() => setShowCreate(false)}></button>
-                                </div>
-                                <div className="modal-body">
-                                    <div className="mb-3">
-                                        <label className="form-label">Kamar <span className="text-danger">*</span></label>
-                                        <select className="form-select" required value={storeForm.data.room_id} onChange={e => storeForm.setData('room_id', e.target.value)}>
-                                            <option value="">-- Pilih Kamar --</option>
-                                            {rooms.map(r => <option key={r.id} value={r.id}>{r.room_number}</option>)}
-                                        </select>
-                                    </div>
-                                    <div className="mb-3">
-                                        <label className="form-label">Jenis Barang <span className="text-danger">*</span></label>
-                                        <input type="text" className="form-control" required placeholder="Contoh: Charger, Setrika, Sajadah"
-                                            value={storeForm.data.item_type} onChange={e => storeForm.setData('item_type', e.target.value)} />
-                                    </div>
-                                    <div className="mb-3">
-                                        <label className="form-label">Biaya / Harga (Rp)</label>
-                                        <input type="number" className="form-control" min="0"
-                                            value={storeForm.data.price} onChange={e => storeForm.setData('price', e.target.value)} />
-                                        <small className="text-muted">Biarkan 0 jika barang ini gratis dipinjamkan.</small>
-                                    </div>
-                                    <div className="mb-3">
-                                        <label className="form-label">Catatan</label>
-                                        <textarea className="form-control" rows="2"
-                                            value={storeForm.data.notes} onChange={e => storeForm.setData('notes', e.target.value)} />
-                                    </div>
-                                </div>
-                                <div className="modal-footer">
-                                    <button type="button" className="btn btn-secondary" onClick={() => setShowCreate(false)}>Batal</button>
-                                    <button type="submit" className="btn btn-primary" disabled={storeForm.processing}>Simpan</button>
-                                </div>
-                            </form>
+                <Modal
+                    title="Form Peminjaman Barang (Guest Loan)"
+                    onClose={() => setShowCreate(false)}
+                    footer={
+                        <>
+                            <button type="button" className="btn btn-outline-secondary" onClick={() => setShowCreate(false)}>Batal</button>
+                            <button type="submit" form="guest-loan-create-form" className="btn btn-primary" disabled={storeForm.processing}>
+                                {storeForm.processing ? <span className="spinner-border spinner-border-sm me-1" /> : null} Simpan
+                            </button>
+                        </>
+                    }
+                >
+                    <form id="guest-loan-create-form" onSubmit={submitStore}>
+                        <div className="mb-3">
+                            <label className="form-label">Kamar <span className="text-danger">*</span></label>
+                            <select className={`form-select ${storeForm.errors.room_id ? 'is-invalid' : ''}`} required value={storeForm.data.room_id} onChange={e => storeForm.setData('room_id', e.target.value)}>
+                                <option value="">-- Pilih Kamar --</option>
+                                {rooms.map(r => <option key={r.id} value={r.id}>{r.room_number}</option>)}
+                            </select>
+                            {storeForm.errors.room_id && <div className="invalid-feedback">{storeForm.errors.room_id}</div>}
                         </div>
-                    </div>
-                </div>
+                        <div className="mb-3">
+                            <label className="form-label">Jenis Barang <span className="text-danger">*</span></label>
+                            <input type="text" className={`form-control ${storeForm.errors.item_type ? 'is-invalid' : ''}`} required placeholder="Contoh: Charger, Setrika, Sajadah"
+                                value={storeForm.data.item_type} onChange={e => storeForm.setData('item_type', e.target.value)} />
+                            {storeForm.errors.item_type && <div className="invalid-feedback">{storeForm.errors.item_type}</div>}
+                        </div>
+                        <div className="mb-3">
+                            <label className="form-label">Biaya / Harga (Rp)</label>
+                            <input type="number" className={`form-control ${storeForm.errors.price ? 'is-invalid' : ''}`} min="0"
+                                value={storeForm.data.price} onChange={e => storeForm.setData('price', e.target.value)} />
+                            {storeForm.errors.price && <div className="invalid-feedback">{storeForm.errors.price}</div>}
+                            <small className="text-muted">Biarkan 0 jika barang ini gratis dipinjamkan.</small>
+                        </div>
+                        <div className="mb-0">
+                            <label className="form-label">Catatan</label>
+                            <textarea className={`form-control ${storeForm.errors.notes ? 'is-invalid' : ''}`} rows="2"
+                                value={storeForm.data.notes} onChange={e => storeForm.setData('notes', e.target.value)} />
+                            {storeForm.errors.notes && <div className="invalid-feedback">{storeForm.errors.notes}</div>}
+                        </div>
+                    </form>
+                </Modal>
             )}
         </AppLayout>
     );

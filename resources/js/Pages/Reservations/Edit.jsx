@@ -25,12 +25,24 @@ function getTodayStr() {
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
 
+function nextDayStr(dateStr) {
+    if (!dateStr) return '';
+    const [y, m, d] = String(dateStr).substring(0, 10).split('-').map(Number);
+    if (!y || !m || !d) return '';
+    const next = new Date(y, m - 1, d + 1);
+    return `${next.getFullYear()}-${String(next.getMonth() + 1).padStart(2, '0')}-${String(next.getDate()).padStart(2, '0')}`;
+}
+
 export default function Edit({ reservation, guests, roomTypes }) {
+    const normalizedIdType = ['ktp', 'passport', 'sim'].includes(String(reservation.guest?.id_type || '').toLowerCase())
+        ? String(reservation.guest.id_type).toLowerCase()
+        : 'ktp';
+
     const { data, setData, put, processing, errors } = useForm({
         guest_id: reservation.guest_id || '', 
         guest: {
             full_name: reservation.guest?.full_name || '',
-            id_type: reservation.guest?.id_type || 'ktp',
+            id_type: normalizedIdType,
             id_number: reservation.guest?.id_number || '',
             phone: reservation.guest?.phone || '',
             email: reservation.guest?.email || '',
@@ -59,9 +71,7 @@ export default function Edit({ reservation, guests, roomTypes }) {
     const selectedType = roomTypes.find(rt => rt.id == data.room_type_id);
     const nights = hitungMalam(data.check_in_date, data.check_out_date);
     const subTotal  = selectedType ? nights * selectedType.base_price : 0;
-    const serviceCharge = subTotal * 0.10; // 10% Service Charge
-    const tax = subTotal * 0.11; // 11% Tax
-    const grandTotal = subTotal + serviceCharge + tax;
+    const grandTotal = subTotal;
     const formatRp = v => new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(v);
 
     function handleGuestChange(field, value) {
@@ -126,14 +136,24 @@ export default function Edit({ reservation, guests, roomTypes }) {
                             <div className="card-header"><h4 className="card-title">Data Tamu (Harap tulis dengan huruf cetak)</h4></div>
                             <div className="card-body">
                                 <div className="row g-3">
-                                    <div className="col-12">
+                                    <div className="col-md-4">
+                                        <label className="form-label">Jenis ID <span className="text-danger">*</span></label>
+                                        <select className={`form-select${errors['guest.id_type'] ? ' is-invalid' : ''}`}
+                                            value={data.guest.id_type} onChange={e => handleGuestChange('id_type', e.target.value)}>
+                                            <option value="ktp">KTP</option>
+                                            <option value="passport">Passport</option>
+                                            <option value="sim">SIM</option>
+                                        </select>
+                                        {errors['guest.id_type'] && <div className="invalid-feedback">{errors['guest.id_type']}</div>}
+                                    </div>
+                                    <div className="col-md-8">
                                         <label className="form-label">No. KTP / Passport No. <span className="text-danger">*</span></label>
-                                        <div className="input-group">
+                                        <div className="input-group has-validation">
                                             <input type="text" className={`form-control${errors['guest.id_number'] ? ' is-invalid' : ''}`} 
                                                 value={data.guest.id_number} onChange={e => handleGuestChange('id_number', e.target.value)} />
                                             <button className="btn btn-outline-secondary" type="button" onClick={searchGuest}>Cari Data Lama</button>
+                                            {errors['guest.id_number'] && <div className="invalid-feedback">{errors['guest.id_number']}</div>}
                                         </div>
-                                        {errors['guest.id_number'] && <div className="d-block invalid-feedback">{errors['guest.id_number']}</div>}
                                         {data.guest_id && <small className="text-success">Menggunakan data tamu yang sudah ada (ID: {data.guest_id})</small>}
                                     </div>
 
@@ -220,8 +240,13 @@ export default function Edit({ reservation, guests, roomTypes }) {
                                     <div className="col-md-4">
                                         <label className="form-label">Tanggal Kedatangan <span className="text-danger">*</span></label>
                                         <DatePicker className={`form-control${errors.check_in_date ? ' is-invalid' : ''}`}
-                                            value={data.check_in_date} onChange={e => setData('check_in_date', e.target.value)} 
-                                            min={getTodayStr()} />
+                                            value={data.check_in_date} onChange={e => {
+                                                const val = e.target.value;
+                                                setData('check_in_date', val);
+                                                if (val && data.check_out_date && val >= data.check_out_date) {
+                                                    setData(prev => ({ ...prev, check_in_date: val, check_out_date: nextDayStr(val) }));
+                                                }
+                                            }} />
                                         {errors.check_in_date && <div className="invalid-feedback">{errors.check_in_date}</div>}
                                     </div>
                                     <div className="col-md-4">
@@ -234,7 +259,7 @@ export default function Edit({ reservation, guests, roomTypes }) {
                                         <label className="form-label">Tgl Keberangkatan <span className="text-danger">*</span></label>
                                         <DatePicker className={`form-control${errors.check_out_date ? ' is-invalid' : ''}`}
                                             value={data.check_out_date} onChange={e => setData('check_out_date', e.target.value)}
-                                            min={data.check_in_date || getTodayStr()} />
+                                            min={nextDayStr(data.check_in_date)} />
                                         {errors.check_out_date && <div className="invalid-feedback">{errors.check_out_date}</div>}
                                     </div>
                                     
@@ -265,19 +290,19 @@ export default function Edit({ reservation, guests, roomTypes }) {
                                     <div className="col-md-12">
                                         <label className="form-label d-block">Cara Pembayaran (Method of Payment)</label>
                                         <div className="form-check form-check-inline">
-                                            <input className="form-check-input" type="radio" name="payment_method" value="VISA" 
+                                            <input id="edit-pm-visa" className="form-check-input" type="radio" name="payment_method" value="VISA" 
                                                 checked={data.payment_method === 'VISA'} onChange={e => setData('payment_method', e.target.value)} />
-                                            <label className="form-check-label">VISA</label>
+                                            <label className="form-check-label" htmlFor="edit-pm-visa">VISA</label>
                                         </div>
                                         <div className="form-check form-check-inline">
-                                            <input className="form-check-input" type="radio" name="payment_method" value="Debit Card"
+                                            <input id="edit-pm-debit" className="form-check-input" type="radio" name="payment_method" value="Debit Card"
                                                 checked={data.payment_method === 'Debit Card'} onChange={e => setData('payment_method', e.target.value)} />
-                                            <label className="form-check-label">Debit Card</label>
+                                            <label className="form-check-label" htmlFor="edit-pm-debit">Debit Card</label>
                                         </div>
                                         <div className="form-check form-check-inline">
-                                            <input className="form-check-input" type="radio" name="payment_method" value="Other"
+                                            <input id="edit-pm-other" className="form-check-input" type="radio" name="payment_method" value="Other"
                                                 checked={data.payment_method === 'Other'} onChange={e => setData('payment_method', e.target.value)} />
-                                            <label className="form-check-label">Other</label>
+                                            <label className="form-check-label" htmlFor="edit-pm-other">Other</label>
                                         </div>
                                     </div>
                                     
@@ -306,7 +331,7 @@ export default function Edit({ reservation, guests, roomTypes }) {
                     </div>
 
                     <div className="col-md-4">
-                        <div className="card sticky-top" style={{ top: '2rem' }}>
+                        <div className="card sticky-top" style={{ top: '100px' }}>
                             <div className="card-header"><h4 className="card-title">Ringkasan</h4></div>
                             <div className="card-body">
                                 <div className="table-responsive">
@@ -318,10 +343,7 @@ export default function Edit({ reservation, guests, roomTypes }) {
                                             <tr><th>Check-Out</th><td>{formatTanggal(data.check_out_date)}</td></tr>
                                             <tr><th>Durasi</th><td>{nights > 0 ? `${nights} malam` : '-'}</td></tr>
                                             <tr><th>Harga/Malam</th><td>{selectedType ? formatRp(selectedType.base_price) : '-'}</td></tr>
-                                            <tr><th>Subtotal</th><td>{formatRp(subTotal)}</td></tr>
-                                            <tr><th>Service (10%)</th><td>{formatRp(serviceCharge)}</td></tr>
-                                            <tr><th>Pajak (11%)</th><td>{formatRp(tax)}</td></tr>
-                                            <tr><th>Total Estimasi</th><td className="text-primary fw-bold">{formatRp(grandTotal)}</td></tr>
+                                            <tr><th>Total Kamar</th><td className="text-primary fw-bold">{formatRp(grandTotal)}</td></tr>
                                         </tbody>
                                     </table>
                                 </div>

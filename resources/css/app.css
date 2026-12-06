@@ -159,3 +159,70 @@ html[data-bs-theme="dark"] .icon-badge-secondary {
     color: #cbd5e1;
     border-color: rgba(148, 163, 184, 0.24);
 }
+
+/* 3. Flatpickr & SweetAlert2 Dark Mode Support */
+html[data-bs-theme="dark"] .flatpickr-calendar {
+    background: #1e1e2d;
+    border-color: rgba(255, 255, 255, 0.12);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+    color: #e2e8f0;
+}
+
+html[data-bs-theme="dark"] .flatpickr-calendar.arrowTop:before,
+html[data-bs-theme="dark"] .flatpickr-calendar.arrowTop:after {
+    border-bottom-color: #1e1e2d;
+}
+
+html[data-bs-theme="dark"] .flatpickr-months .flatpickr-month,
+html[data-bs-theme="dark"] .flatpickr-current-month .flatpickr-monthDropdown-months,
+html[data-bs-theme="dark"] .flatpickr-weekdays,
+html[data-bs-theme="dark"] span.flatpickr-weekday {
+    background: #1e1e2d;
+    color: #cbd5e1;
+    fill: #cbd5e1;
+}
+
+html[data-bs-theme="dark"] .flatpickr-months .flatpickr-prev-month,
+html[data-bs-theme="dark"] .flatpickr-months .flatpickr-next-month {
+    color: #cbd5e1;
+    fill: #cbd5e1;
+}
+
+html[data-bs-theme="dark"] .flatpickr-day {
+    color: #e2e8f0;
+}
+
+html[data-bs-theme="dark"] .flatpickr-day.flatpickr-disabled,
+html[data-bs-theme="dark"] .flatpickr-day.prevMonthDay,
+html[data-bs-theme="dark"] .flatpickr-day.nextMonthDay {
+    color: #64748b;
+}
+
+html[data-bs-theme="dark"] .flatpickr-day:hover,
+html[data-bs-theme="dark"] .flatpickr-day:focus {
+    background: #2b2b40;
+    border-color: #2b2b40;
+}
+
+html[data-bs-theme="dark"] .flatpickr-day.selected {
+    background: #435ebe;
+    border-color: #435ebe;
+    color: #ffffff;
+}
+
+html[data-bs-theme="dark"] .swal2-popup {
+    background: #1e1e2d;
+    color: #e2e8f0;
+}
+
+html[data-bs-theme="dark"] .swal2-title,
+html[data-bs-theme="dark"] .swal2-html-container {
+    color: #e2e8f0;
+}
+
+/* 4. Availability Sticky Checkout Bar: keep clear of desktop sidebar (300px) */
+@media screen and (min-width: 1200px) {
+    .availability-checkout-bar {
+        left: 300px !important;
+    }
+}

@@ -168,7 +168,7 @@ export default function Checkin({ rooms, roomConfigs, checkIn, checkOut, guests 
                                                 <i className="bi bi-door-closed me-2 text-white"></i>
                                                 Kamar {room.room_number} 
                                             </h5>
-                                            <small className="badge bg-light text-primary">
+                                            <small className="badge bg-body-secondary text-primary">
                                                 {room.room_type.name} 
                                                 {roomData.extrabed ? ' | + Extrabed' : ''}
                                                 {roomData.breakfast ? ' | + Sarapan' : ''}
@@ -224,11 +224,11 @@ export default function Checkin({ rooms, roomConfigs, checkIn, checkOut, guests 
                                             <div className="row g-3 mb-4 border-bottom pb-4">
                                                 <div className="col-md-6">
                                                     <label className="form-label fw-semibold text-muted">ROOM NO.</label>
-                                                    <input type="text" className="form-control bg-light" value={room.room_number} disabled />
+                                                    <input type="text" className="form-control bg-body-secondary" value={room.room_number} disabled />
                                                 </div>
                                                 <div className="col-md-6">
                                                     <label className="form-label fw-semibold text-muted">NO. OF FLOOR</label>
-                                                    <input type="text" className="form-control bg-light" value={room.floor?.floor_name || room.floor?.floor_number || '-'} disabled />
+                                                    <input type="text" className="form-control bg-body-secondary" value={room.floor?.floor_name || room.floor?.floor_number || '-'} disabled />
                                                 </div>
                                                 <div className="col-md-6">
                                                     <label className="form-label fw-semibold text-muted mb-0">NO. OF PERSON</label>
@@ -251,11 +251,11 @@ export default function Checkin({ rooms, roomConfigs, checkIn, checkOut, guests 
                                                 </div>
                                                 <div className="col-md-6">
                                                     <label className="form-label fw-semibold text-muted">ROOM TYPE</label>
-                                                    <input type="text" className="form-control bg-light" value={room.room_type.name} disabled />
+                                                    <input type="text" className="form-control bg-body-secondary" value={room.room_type.name} disabled />
                                                 </div>
                                                 <div className="col-12">
                                                     <label className="form-label fw-semibold text-muted">RECEPTIONIST</label>
-                                                    <input type="text" className="form-control bg-light" value={auth?.user?.name || 'Receptionist'} disabled />
+                                                    <input type="text" className="form-control bg-body-secondary" value={auth?.user?.name || 'Receptionist'} disabled />
                                                 </div>
                                                 <div className="col-12">
                                                     <label className="form-label fw-semibold text-muted">CATATAN TAMBAHAN / ADDITIONAL NOTES (OPTIONAL)</label>
@@ -399,7 +399,7 @@ export default function Checkin({ rooms, roomConfigs, checkIn, checkOut, guests 
                                                 <span className="fw-medium">{data.check_out} ({nights} malam)</span>
                                             </div>
                                             <hr className="my-2 border-secondary opacity-25" />
-                                            <div className="text-dark mb-3" style={{ fontSize: '0.85em' }}>
+                                            <div className="text-body mb-3" style={{ fontSize: '0.85em' }}>
                                                 <div className="text-muted"><strong>Tamu:</strong> {data.rooms[0]?.guest.full_name || '-'} {data.rooms[0]?.guest.company ? `(${data.rooms[0].guest.company})` : ''}</div>
                                                 <div className="text-muted"><strong>Kontak:</strong> {data.rooms[0]?.guest.phone || data.rooms[0]?.guest.email || '-'}</div>
                                             </div>
@@ -449,12 +449,23 @@ export default function Checkin({ rooms, roomConfigs, checkIn, checkOut, guests 
                                     <h6 className="fw-bold mb-3">Pilih Metode Pembayaran</h6>
                                     
                                     <div className="mb-4">
-                                        {['Cash', 'Bank Transfer', 'Credit Card', 'E-Wallet'].map(method => (
-                                            <div key={method} className="form-check mb-1" style={{ cursor: 'pointer' }} onClick={() => setData('payment_method', method)}>
-                                                <input className="form-check-input" type="radio" checked={data.payment_method === method} readOnly />
-                                                <label className="form-check-label fw-medium ms-2">{method}</label>
-                                            </div>
-                                        ))}
+                                        {['Cash', 'Bank Transfer', 'Credit Card', 'E-Wallet'].map(method => {
+                                            const radioId = `pm-${method.toLowerCase().replace(/\s+/g, '-')}`;
+                                            return (
+                                                <div key={method} className="form-check mb-1">
+                                                    <input
+                                                        id={radioId}
+                                                        name="payment_method"
+                                                        className="form-check-input"
+                                                        type="radio"
+                                                        value={method}
+                                                        checked={data.payment_method === method}
+                                                        onChange={e => setData('payment_method', e.target.value)}
+                                                    />
+                                                    <label className="form-check-label fw-medium ms-2" htmlFor={radioId} style={{ cursor: 'pointer' }}>{method}</label>
+                                                </div>
+                                            );
+                                        })}
                                     </div>
 
                                     {data.payment_method === 'Cash' && (

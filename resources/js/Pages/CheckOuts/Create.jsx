@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useForm, router } from '@inertiajs/react';
+import { useForm, router, Link } from '@inertiajs/react';
 import AppLayout from '@/Layouts/AppLayout';
 import Swal from 'sweetalert2';
 
@@ -31,6 +31,7 @@ export default function Create({ checkin, folio }) {
     });
     
     const [isHkRequested, setIsHkRequested] = useState(hasInspectionTask);
+    const [isRequestingHk, setIsRequestingHk] = useState(false);
     const [isPrinted, setIsPrinted] = useState(false);
 
     const { data, setData, post, processing, errors } = useForm({
@@ -61,7 +62,7 @@ export default function Create({ checkin, folio }) {
             return;
         }
 
-        const remaining = Number(folio?.balance) - Number(data.payment_amount || 0);
+        const remaining = Number(folio?.balance ?? 0) - Number(data.payment_amount || 0);
 
         // 2. Validasi Folio (Tagihan belum lunas)
         if (remaining > 0) {
@@ -74,7 +75,7 @@ export default function Create({ checkin, folio }) {
                 cancelButtonText: 'Tutup'
             }).then((result) => {
                 if (result.isConfirmed) {
-                    window.location.href = route('folios.show', folio.id);
+                    router.visit(route('folios.show', folio.id));
                 }
             });
             return;
@@ -126,19 +127,24 @@ export default function Create({ checkin, folio }) {
     let roomCharge = 0;
     let extraBedCharge = 0;
     let fnbCharge = 0;
+    let laundryCharge = 0;
+    let minibarCharge = 0;
+    let otherCharge = 0;
     let tax = 0;
     let serviceCharge = 0;
-    
+
     charges.forEach(c => {
-        if (c.charge_type === 'room') roomCharge += Number(c.amount);
-        else if (c.charge_type === 'extra_bed') extraBedCharge += Number(c.amount);
-        else if (c.charge_type === 'fnb') fnbCharge += Number(c.amount);
-        else if (c.charge_type === 'other' && String(c.description).includes('Tax')) tax += Number(c.amount);
-        else if (c.charge_type === 'other' && String(c.description).includes('Service')) serviceCharge += Number(c.amount);
-        else roomCharge += Number(c.amount);
+        const amt = Number(c.amount);
+        if (c.charge_type === 'room') roomCharge += amt;
+        else if (c.charge_type === 'extra_bed') extraBedCharge += amt;
+        else if (c.charge_type === 'fnb') fnbCharge += amt;
+        else if (c.charge_type === 'laundry') laundryCharge += amt;
+        else if (c.charge_type === 'minibar') minibarCharge += amt;
+        else if (c.charge_type === 'other' && String(c.description).includes('Tax')) tax += amt;
+        else if (c.charge_type === 'other' && String(c.description).includes('Service')) serviceCharge += amt;
+        else otherCharge += amt;
     });
 
-    const additionalCharge = extraBedCharge + fnbCharge;
     const grandTotal = Number(folio?.total_charges || 0);
     
     const lastPayment = folio?.payments && folio.payments.length > 0 ? folio.payments[folio.payments.length - 1] : null;
@@ -147,7 +153,7 @@ export default function Create({ checkin, folio }) {
         const ml = { cash: 'Tunai', debit_card: 'Debit', credit_card: 'Kredit', transfer: 'Transfer', city_ledger: 'City Ledger' };
         paymentMethodDisplay = ml[lastPayment.payment_method] || lastPayment.payment_method;
     }
-    const remainingAfterForm = Number(folio?.balance) - Number(data.payment_amount || 0);
+    const remainingAfterForm = Number(folio?.balance ?? 0) - Number(data.payment_amount || 0);
     const paymentStatusDisplay = folio?.status === 'settled' || remainingAfterForm <= 0 ? 'PAID' : 'UNPAID';
 
     return (
@@ -177,7 +183,7 @@ export default function Create({ checkin, folio }) {
                                     </div>
                                     <div className="text-end">
                                         <small className="text-muted d-block">Kamar</small>
-                                        <span className="badge bg-light-primary text-primary fs-6">{checkin.room?.room_number}</span>
+                                        <span className="badge bg-primary-subtle text-primary fs-6">{checkin.room?.room_number}</span>
                                     </div>
                                 </div>
                                 <div className="d-flex justify-content-between">
@@ -190,9 +196,9 @@ export default function Create({ checkin, folio }) {
                                         <span className="fw-semibold">{formatTanggal(checkin.reservation?.check_out_date)}</span>
                                     </div>
                                 </div>
-                                <div className="alert alert-light-info py-2 px-3 mb-0 d-flex justify-content-between align-items-center">
-                                    <span className="text-info fw-semibold"><i className="bi bi-moon-stars me-2"></i>Durasi</span>
-                                    <span className="text-info fw-bold">{nights} Malam</span>
+                                <div className="alert alert-info py-2 px-3 mb-0 d-flex justify-content-between align-items-center border-0">
+                                    <span className="fw-semibold"><i className="bi bi-moon-stars me-2"></i>Durasi</span>
+                                    <span className="fw-bold">{nights} Malam</span>
                                 </div>
                             </div>
                         </div>
@@ -244,19 +250,28 @@ export default function Create({ checkin, folio }) {
                         </div>
                         <div className="card-body mt-3">
                             <form onSubmit={submit} className="d-flex flex-column h-100">
-                                {Number(folio?.balance) > 0 && (
+                                {Number(folio?.balance ?? 0) > 0 && (
                                     <>
-                                        <h6 className="mb-2 fs-6 text-primary">Pelunasan Tagihan</h6>
+                                        <div className="d-flex justify-content-between align-items-center mb-2">
+                                            <h6 className="mb-0 fs-6 text-primary">Pelunasan Tagihan</h6>
+                                            <button
+                                                type="button"
+                                                className="btn btn-link btn-sm p-0 text-decoration-none"
+                                                onClick={() => setData('payment_amount', String(Number(folio?.balance ?? 0)))}
+                                            >
+                                                Lunasi Penuh
+                                            </button>
+                                        </div>
                                         <div className="row mb-4">
                                             <div className="col-7">
-                                                <div className="input-group input-group-sm">
+                                                <div className="input-group input-group-sm has-validation">
                                                     <span className="input-group-text">Rp</span>
                                                     <input type="number"
                                                         className={`form-control ${errors.payment_amount ? 'is-invalid' : ''}`}
                                                         value={data.payment_amount} onChange={e => setData('payment_amount', e.target.value)}
                                                         min="0" step="1" placeholder={folio?.balance} />
+                                                    {errors.payment_amount && <div className="invalid-feedback">{errors.payment_amount}</div>}
                                                 </div>
-                                                {errors.payment_amount && <div className="text-danger small mt-1">{errors.payment_amount}</div>}
                                             </div>
                                             <div className="col-5">
                                                 <select className={`form-select form-select-sm ${errors.payment_method ? 'is-invalid' : ''}`}
@@ -266,6 +281,7 @@ export default function Create({ checkin, folio }) {
                                                     <option value="Credit Card">Credit Card</option>
                                                     <option value="E-Wallet">E-Wallet</option>
                                                 </select>
+                                                {errors.payment_method && <div className="invalid-feedback">{errors.payment_method}</div>}
                                             </div>
                                         </div>
                                     </>
@@ -273,11 +289,12 @@ export default function Create({ checkin, folio }) {
 
                                 <h6 className="mb-2 fs-6">Umpan Balik (Opsional)</h6>
                                 <div className="mb-3">
-                                    <div className="d-flex gap-2">
+                                    <div className="d-flex gap-2 align-items-center">
                                         {[1, 2, 3, 4, 5].map(star => (
                                             <button key={star} type="button"
+                                                aria-label={`Beri rating ${star} bintang`}
                                                 className={`btn btn-sm ${star <= Number(data.feedback_rating) ? 'btn-warning text-white' : 'btn-outline-warning'}`}
-                                                onClick={() => setData('feedback_rating', star)}
+                                                onClick={() => setData('feedback_rating', Number(data.feedback_rating) === star ? '' : star)}
                                                 style={{ padding: '0.2rem 0.5rem' }}>
                                                 <i className={`bi ${star <= Number(data.feedback_rating) ? 'bi-star-fill' : 'bi-star'}`}></i>
                                             </button>
@@ -288,20 +305,28 @@ export default function Create({ checkin, folio }) {
                                         <textarea className={`form-control form-control-sm ${errors.feedback_notes ? 'is-invalid' : ''}`}
                                             rows="2" value={data.feedback_notes} onChange={e => setData('feedback_notes', e.target.value)}
                                             placeholder="Tuliskan pengalaman tamu, saran perbaikan, dll." />
+                                        {errors.feedback_notes && <div className="invalid-feedback">{errors.feedback_notes}</div>}
                                     </div>
 
                                     <div className="mt-auto d-grid gap-2">
-                                        <button type="button" className="btn btn-info" onClick={() => {
+                                        <button type="button" className="btn btn-info" disabled={isRequestingHk} onClick={() => {
+                                            setIsRequestingHk(true);
                                             router.post(route('checkouts.request-inspection', checkin.id), {}, {
                                                 preserveScroll: true,
                                                 preserveState: true,
                                                 onSuccess: () => {
                                                     setIsHkRequested(true);
                                                     Swal.fire('Berhasil', 'Permintaan inspeksi HK telah dikirim.', 'success');
-                                                }
-                                            })
+                                                },
+                                                onError: () => {
+                                                    Swal.fire('Gagal', 'Tidak dapat mengirim permintaan inspeksi HK.', 'error');
+                                                },
+                                                onFinish: () => setIsRequestingHk(false),
+                                            });
                                         }}>
-                                            <i className="bi bi-search me-2"></i>Minta Inspeksi HK (Minibar/Kerusakan)
+                                            {isRequestingHk
+                                                ? <><span className="spinner-border spinner-border-sm me-2" />Mengirim...</>
+                                                : <><i className="bi bi-search me-2"></i>Minta Inspeksi HK (Minibar/Kerusakan)</>}
                                         </button>
                                         
                                         <button type="button" className="btn btn-secondary" onClick={() => {
@@ -318,9 +343,9 @@ export default function Create({ checkin, folio }) {
                                         </button>
 
                                         {folio && (
-                                            <a href={route('folios.show', folio.id)} className="btn btn-outline-secondary mt-2">
+                                            <Link href={route('folios.show', folio.id)} className="btn btn-outline-secondary mt-2">
                                                 <i className="bi bi-receipt me-2"></i>Buka Detail Folio
-                                            </a>
+                                            </Link>
                                         )}
                                     </div>
                                 </form>
@@ -406,24 +431,54 @@ export default function Create({ checkin, folio }) {
                                 <tbody className="border-bottom">
                                     {charges.length > 0 ? (
                                         <>
-                                            <tr>
-                                                <td className="py-3 border-0">Room Charge</td>
-                                                <td className="py-3 border-0 text-end fw-medium">{roomCharge.toLocaleString('id-ID')}</td>
-                                            </tr>
-                                            {additionalCharge > 0 && (
+                                            {roomCharge > 0 && (
                                                 <tr>
-                                                    <td className="py-3 border-0">Additional Charge (Extra Bed, F&B)</td>
-                                                    <td className="py-3 border-0 text-end fw-medium">{additionalCharge.toLocaleString('id-ID')}</td>
+                                                    <td className="py-3 border-0">Room Charge</td>
+                                                    <td className="py-3 border-0 text-end fw-medium">{roomCharge.toLocaleString('id-ID')}</td>
                                                 </tr>
                                             )}
-                                            <tr>
-                                                <td className="py-3 border-0">Service Charge (10%)</td>
-                                                <td className="py-3 border-0 text-end fw-medium">{serviceCharge.toLocaleString('id-ID')}</td>
-                                            </tr>
-                                            <tr>
-                                                <td className="py-3 border-0">Tax (11%)</td>
-                                                <td className="py-3 border-0 text-end fw-medium">{tax.toLocaleString('id-ID')}</td>
-                                            </tr>
+                                            {extraBedCharge > 0 && (
+                                                <tr>
+                                                    <td className="py-3 border-0">Extra Bed</td>
+                                                    <td className="py-3 border-0 text-end fw-medium">{extraBedCharge.toLocaleString('id-ID')}</td>
+                                                </tr>
+                                            )}
+                                            {fnbCharge > 0 && (
+                                                <tr>
+                                                    <td className="py-3 border-0">Food &amp; Beverage</td>
+                                                    <td className="py-3 border-0 text-end fw-medium">{fnbCharge.toLocaleString('id-ID')}</td>
+                                                </tr>
+                                            )}
+                                            {laundryCharge > 0 && (
+                                                <tr>
+                                                    <td className="py-3 border-0">Laundry</td>
+                                                    <td className="py-3 border-0 text-end fw-medium">{laundryCharge.toLocaleString('id-ID')}</td>
+                                                </tr>
+                                            )}
+                                            {minibarCharge > 0 && (
+                                                <tr>
+                                                    <td className="py-3 border-0">Minibar</td>
+                                                    <td className="py-3 border-0 text-end fw-medium">{minibarCharge.toLocaleString('id-ID')}</td>
+                                                </tr>
+                                            )}
+                                            {otherCharge > 0 && (
+                                                <tr>
+                                                    <td className="py-3 border-0">Other Charges</td>
+                                                    <td className="py-3 border-0 text-end fw-medium">{otherCharge.toLocaleString('id-ID')}</td>
+                                                </tr>
+                                            )}
+                                            {serviceCharge > 0 && (
+                                                <tr>
+                                                    <td className="py-3 border-0">Service Charge (10%)</td>
+                                                    <td className="py-3 border-0 text-end fw-medium">{serviceCharge.toLocaleString('id-ID')}</td>
+                                                </tr>
+                                            )}
+                                            {tax > 0 && (
+                                                <tr>
+                                                    <td className="py-3 border-0">Tax (11%)</td>
+                                                    <td className="py-3 border-0 text-end fw-medium">{tax.toLocaleString('id-ID')}</td>
+                                                </tr>
+                                            )}
                                         </>
                                     ) : (
                                         <tr>
@@ -448,11 +503,12 @@ export default function Create({ checkin, folio }) {
                             <h6 className="fw-bold text-uppercase text-muted mb-3" style={{ fontSize: '0.85rem', letterSpacing: '1px' }}>Payment Details</h6>
                             <div>
                                 <div className="mb-2 d-flex align-items-center">
-                                    <span className="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 rounded-pill px-3 py-1 fw-medium d-inline-flex align-items-center">
-                                        <i className="bi bi-check-circle-fill me-2"></i> Paid via {paymentMethodDisplay}
+                                    <span className={`badge ${paymentStatusDisplay === 'PAID' ? 'bg-success border-success text-success' : 'bg-warning border-warning text-warning'} bg-opacity-10 border border-opacity-25 rounded-pill px-3 py-1 fw-medium d-inline-flex align-items-center`}>
+                                        <i className={`bi ${paymentStatusDisplay === 'PAID' ? 'bi-check-circle-fill' : 'bi-exclamation-circle-fill'} me-2`}></i>
+                                        {paymentStatusDisplay === 'PAID' ? `Paid via ${paymentMethodDisplay}` : 'Payment Unsettled'}
                                     </span>
                                 </div>
-                                {String(paymentMethodDisplay).toLowerCase() === 'transfer' && (
+                                {paymentStatusDisplay === 'PAID' && String(paymentMethodDisplay).toLowerCase() === 'transfer' && (
                                     <div className="text-muted small" style={{ lineHeight: '1.6' }}>
                                         Settled via Transfer to:<br/>
                                         <strong className="text-body">Bank Mandiri</strong> (A/N: Hotel Asri)<br/>

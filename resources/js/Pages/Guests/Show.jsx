@@ -3,8 +3,22 @@ import AppLayout from '@/Layouts/AppLayout';
 
 const STATUS_COLORS = {
     pending: 'secondary', confirmed: 'primary', checked_in: 'success',
-    checked_out: 'dark', cancelled: 'danger', no_show: 'warning',
+    checked_out: 'secondary', cancelled: 'danger', no_show: 'warning',
 };
+
+const STATUS_LABELS = {
+    pending: 'Pending', confirmed: 'Confirmed', checked_in: 'Check-In',
+    checked_out: 'Check-Out', cancelled: 'Cancelled', no_show: 'No Show',
+};
+
+function formatTanggal(dateStr) {
+    if (!dateStr) return '-';
+    const s = String(dateStr).substring(0, 10);
+    const [y, m, d] = s.split('-');
+    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+    if (!y || !m || !d) return s;
+    return `${parseInt(d, 10)} ${months[parseInt(m, 10) - 1]} ${y}`;
+}
 
 export default function Show({ guest }) {
     return (
@@ -26,7 +40,7 @@ export default function Show({ guest }) {
                                         <tr><th>No. HP</th><td>{guest.phone || '-'}</td></tr>
                                         <tr><th>Email</th><td>{guest.email || '-'}</td></tr>
                                         <tr><th>Kebangsaan</th><td>{guest.nationality || '-'}</td></tr>
-                                        <tr><th>Tgl Lahir</th><td>{guest.date_of_birth || '-'}</td></tr>
+                                        <tr><th>Tgl Lahir</th><td>{formatTanggal(guest.date_of_birth)}</td></tr>
                                         <tr><th>Jenis Kelamin</th><td>{guest.gender === 'male' ? 'Laki-laki' : guest.gender === 'female' ? 'Perempuan' : '-'}</td></tr>
                                         <tr><th>Pekerjaan</th><td>{guest.profession || '-'}</td></tr>
                                         <tr><th>Perusahaan</th><td>{guest.company || '-'}</td></tr>
@@ -61,9 +75,9 @@ export default function Show({ guest }) {
                                             <tr key={r.id}>
                                                 <td><Link href={route('reservations.show', r.id)} className="fw-semibold">{r.reservation_code}</Link></td>
                                                 <td>{r.room_type?.name}</td>
-                                                <td>{r.check_in_date}</td>
-                                                <td>{r.check_out_date}</td>
-                                                <td><span className={`badge bg-${STATUS_COLORS[r.status] ?? 'secondary'}`}>{r.status}</span></td>
+                                                <td>{formatTanggal(r.check_in_date)}</td>
+                                                <td>{formatTanggal(r.check_out_date)}</td>
+                                                <td><span className={`badge bg-${STATUS_COLORS[r.status] ?? 'secondary'}`}>{STATUS_LABELS[r.status] ?? r.status}</span></td>
                                             </tr>
                                         ))}
                                     </tbody>

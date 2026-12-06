@@ -3,8 +3,9 @@ import { Head } from '@inertiajs/react';
 export default function AuthLayout({ children, title }) {
     return (
         <>
-            <Head title={title} />
-            <link rel="stylesheet" href="/dist/assets/compiled/css/auth.css" />
+            <Head title={title}>
+                <link rel="stylesheet" href="/dist/assets/compiled/css/auth.css" />
+            </Head>
             <div id="auth" style={{ minHeight: '100dvh', height: 'auto' }}>
                 <div className="row g-0" style={{ minHeight: '100dvh' }}>
                     <div

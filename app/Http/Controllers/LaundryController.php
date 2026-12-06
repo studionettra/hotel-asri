@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\CheckIn;
+use App\Models\Guest;
 use App\Models\GuestFolio;
 use App\Models\LaundryItem;
 use App\Models\Room;
@@ -25,6 +26,7 @@ class LaundryController extends Controller
         return Inertia::render('Housekeeping/Laundry/Index', [
             'items'   => $query->paginate(20)->withQueryString(),
             'rooms'   => Room::orderBy('room_number')->get(['id', 'room_number']),
+            'guests'  => Guest::orderBy('full_name')->get(['id', 'full_name', 'id_number']),
             'filters' => $request->only(['status', 'service_type', 'room_id']),
         ]);
     }

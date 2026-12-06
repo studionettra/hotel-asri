@@ -2,6 +2,13 @@ import { useState } from 'react';
 import { useForm, usePage, router } from '@inertiajs/react';
 import AppLayout from '@/Layouts/AppLayout';
 import DatePicker from '@/Components/DatePicker';
+import Modal from '@/Components/Modal';
+import { confirmAction } from '@/utils/confirm';
+
+function getLocalTodayStr() {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
 
 function formatTanggal(dateStr) {
     if (!dateStr) return '-';
@@ -17,7 +24,7 @@ function AddChargeModal({ folio, onClose }) {
         description: '',
         quantity: 1,
         unit_price: '',
-        charge_date: new Date().toISOString().slice(0, 10),
+        charge_date: getLocalTodayStr(),
     });
 
     function submit(e) {
@@ -28,68 +35,60 @@ function AddChargeModal({ folio, onClose }) {
     }
 
     return (
-        <div className="modal fade show d-block" tabIndex="-1" style={{ background: 'rgba(0,0,0,.5)' }}>
-            <div className="modal-dialog">
-                <div className="modal-content">
-                    <div className="modal-header">
-                        <h5 className="modal-title">Tambah Tagihan</h5>
-                        <button type="button" className="btn-close" onClick={onClose} />
+        <Modal title="Tambah Tagihan" onClose={onClose}>
+            <form onSubmit={submit}>
+                <div className="modal-body">
+                    <div className="mb-3">
+                        <label className="form-label">Jenis Tagihan <span className="text-danger">*</span></label>
+                        <select className={`form-select ${errors.charge_type ? 'is-invalid' : ''}`}
+                            value={data.charge_type} onChange={e => setData('charge_type', e.target.value)}>
+                            <option value="room">Kamar</option>
+                            <option value="fnb">F&amp;B</option>
+                            <option value="laundry">Laundry</option>
+                            <option value="extra_bed">Extra Bed</option>
+                            <option value="minibar">Minibar</option>
+                            <option value="other">Lainnya</option>
+                        </select>
+                        {errors.charge_type && <div className="invalid-feedback">{errors.charge_type}</div>}
                     </div>
-                    <form onSubmit={submit}>
-                        <div className="modal-body">
-                            <div className="mb-3">
-                                <label className="form-label">Jenis Tagihan <span className="text-danger">*</span></label>
-                                <select className={`form-select ${errors.charge_type ? 'is-invalid' : ''}`}
-                                    value={data.charge_type} onChange={e => setData('charge_type', e.target.value)}>
-                                    <option value="room">Kamar</option>
-                                    <option value="fnb">F&B</option>
-                                    <option value="laundry">Laundry</option>
-                                    <option value="extra_bed">Extra Bed</option>
-                                    <option value="minibar">Minibar</option>
-                                    <option value="other">Lainnya</option>
-                                </select>
-                                {errors.charge_type && <div className="invalid-feedback">{errors.charge_type}</div>}
-                            </div>
-                            <div className="mb-3">
-                                <label className="form-label">Deskripsi <span className="text-danger">*</span></label>
-                                <input type="text" className={`form-control ${errors.description ? 'is-invalid' : ''}`}
-                                    value={data.description} onChange={e => setData('description', e.target.value)} />
-                                {errors.description && <div className="invalid-feedback">{errors.description}</div>}
-                            </div>
-                            <div className="row">
-                                <div className="col-md-6 mb-3">
-                                    <label className="form-label">Qty <span className="text-danger">*</span></label>
-                                    <input type="number" className={`form-control ${errors.quantity ? 'is-invalid' : ''}`}
-                                        value={data.quantity} onChange={e => setData('quantity', e.target.value)} min="1" />
-                                    {errors.quantity && <div className="invalid-feedback">{errors.quantity}</div>}
-                                </div>
-                                <div className="col-md-6 mb-3">
-                                    <label className="form-label">Harga Satuan <span className="text-danger">*</span></label>
-                                    <div className="input-group">
-                                        <span className="input-group-text">Rp</span>
-                                        <input type="number" className={`form-control ${errors.unit_price ? 'is-invalid' : ''}`}
-                                            value={data.unit_price} onChange={e => setData('unit_price', e.target.value)} min="0" />
-                                        {errors.unit_price && <div className="invalid-feedback">{errors.unit_price}</div>}
-                                    </div>
-                                </div>
-                            </div>
-                            <div className="mb-3">
-                                <label className="form-label">Tanggal</label>
-                                <DatePicker className="form-control"
-                                    value={data.charge_date} onChange={e => setData('charge_date', e.target.value)} />
+                    <div className="mb-3">
+                        <label className="form-label">Deskripsi <span className="text-danger">*</span></label>
+                        <input type="text" className={`form-control ${errors.description ? 'is-invalid' : ''}`}
+                            value={data.description} onChange={e => setData('description', e.target.value)} />
+                        {errors.description && <div className="invalid-feedback">{errors.description}</div>}
+                    </div>
+                    <div className="row">
+                        <div className="col-md-6 mb-3">
+                            <label className="form-label">Qty <span className="text-danger">*</span></label>
+                            <input type="number" className={`form-control ${errors.quantity ? 'is-invalid' : ''}`}
+                                value={data.quantity} onChange={e => setData('quantity', e.target.value)} min="1" />
+                            {errors.quantity && <div className="invalid-feedback">{errors.quantity}</div>}
+                        </div>
+                        <div className="col-md-6 mb-3">
+                            <label className="form-label">Harga Satuan <span className="text-danger">*</span></label>
+                            <div className="input-group has-validation">
+                                <span className="input-group-text">Rp</span>
+                                <input type="number" className={`form-control ${errors.unit_price ? 'is-invalid' : ''}`}
+                                    value={data.unit_price} onChange={e => setData('unit_price', e.target.value)} min="0" />
+                                {errors.unit_price && <div className="invalid-feedback">{errors.unit_price}</div>}
                             </div>
                         </div>
-                        <div className="modal-footer">
-                            <button type="button" className="btn btn-light" onClick={onClose}>Batal</button>
-                            <button type="submit" className="btn btn-primary" disabled={processing}>
-                                {processing ? <span className="spinner-border spinner-border-sm me-1" /> : null}
-                                Tambah
-                            </button>
-                        </div>
-                    </form>
+                    </div>
+                    <div className="mb-3">
+                        <label className="form-label">Tanggal</label>
+                        <DatePicker className="form-control"
+                            value={data.charge_date} onChange={e => setData('charge_date', e.target.value)} />
+                    </div>
                 </div>
-            </div>
-        </div>
+                <div className="modal-footer">
+                    <button type="button" className="btn btn-outline-secondary" onClick={onClose}>Batal</button>
+                    <button type="submit" className="btn btn-primary" disabled={processing}>
+                        {processing ? <span className="spinner-border spinner-border-sm me-1" /> : null}
+                        Tambah
+                    </button>
+                </div>
+            </form>
+        </Modal>
     );
 }
 
@@ -109,61 +108,53 @@ function AddPaymentModal({ folio, onClose }) {
     }
 
     return (
-        <div className="modal fade show d-block" tabIndex="-1" style={{ background: 'rgba(0,0,0,.5)' }}>
-            <div className="modal-dialog">
-                <div className="modal-content">
-                    <div className="modal-header">
-                        <h5 className="modal-title">Tambah Pembayaran</h5>
-                        <button type="button" className="btn-close" onClick={onClose} />
+        <Modal title="Tambah Pembayaran" onClose={onClose}>
+            <form onSubmit={submit}>
+                <div className="modal-body">
+                    <div className="mb-3">
+                        <label className="form-label">Jenis <span className="text-danger">*</span></label>
+                        <select className={`form-select ${errors.payment_type ? 'is-invalid' : ''}`}
+                            value={data.payment_type} onChange={e => setData('payment_type', e.target.value)}>
+                            <option value="payment">Pembayaran</option>
+                            <option value="refund">Refund</option>
+                        </select>
+                        {errors.payment_type && <div className="invalid-feedback">{errors.payment_type}</div>}
                     </div>
-                    <form onSubmit={submit}>
-                        <div className="modal-body">
-                            <div className="mb-3">
-                                <label className="form-label">Jenis <span className="text-danger">*</span></label>
-                                <select className={`form-select ${errors.payment_type ? 'is-invalid' : ''}`}
-                                    value={data.payment_type} onChange={e => setData('payment_type', e.target.value)}>
-                                    <option value="payment">Pembayaran</option>
-                                    <option value="refund">Refund</option>
-                                </select>
-                                {errors.payment_type && <div className="invalid-feedback">{errors.payment_type}</div>}
-                            </div>
-                            <div className="mb-3">
-                                <label className="form-label">Metode <span className="text-danger">*</span></label>
-                                <select className={`form-select ${errors.payment_method ? 'is-invalid' : ''}`}
-                                    value={data.payment_method} onChange={e => setData('payment_method', e.target.value)}>
-                                    <option value="Cash">Cash / Tunai</option>
-                                    <option value="Bank Transfer">Bank Transfer</option>
-                                    <option value="Credit Card">Credit Card</option>
-                                    <option value="E-Wallet">E-Wallet</option>
-                                </select>
-                                {errors.payment_method && <div className="invalid-feedback">{errors.payment_method}</div>}
-                            </div>
-                            <div className="mb-3">
-                                <label className="form-label">Jumlah <span className="text-danger">*</span></label>
-                                <div className="input-group">
-                                    <span className="input-group-text">Rp</span>
-                                    <input type="number" className={`form-control ${errors.amount ? 'is-invalid' : ''}`}
-                                        value={data.amount} onChange={e => setData('amount', e.target.value)} min="0" step="1" />
-                                    {errors.amount && <div className="invalid-feedback">{errors.amount}</div>}
-                                </div>
-                            </div>
-                            <div className="mb-3">
-                                <label className="form-label">Catatan</label>
-                                <textarea className="form-control" rows="2"
-                                    value={data.notes} onChange={e => setData('notes', e.target.value)} />
-                            </div>
+                    <div className="mb-3">
+                        <label className="form-label">Metode <span className="text-danger">*</span></label>
+                        <select className={`form-select ${errors.payment_method ? 'is-invalid' : ''}`}
+                            value={data.payment_method} onChange={e => setData('payment_method', e.target.value)}>
+                            <option value="Cash">Cash / Tunai</option>
+                            <option value="Bank Transfer">Bank Transfer</option>
+                            <option value="Credit Card">Credit Card</option>
+                            <option value="E-Wallet">E-Wallet</option>
+                        </select>
+                        {errors.payment_method && <div className="invalid-feedback">{errors.payment_method}</div>}
+                    </div>
+                    <div className="mb-3">
+                        <label className="form-label">Jumlah <span className="text-danger">*</span></label>
+                        <div className="input-group has-validation">
+                            <span className="input-group-text">Rp</span>
+                            <input type="number" className={`form-control ${errors.amount ? 'is-invalid' : ''}`}
+                                value={data.amount} onChange={e => setData('amount', e.target.value)} min="1" step="1" />
+                            {errors.amount && <div className="invalid-feedback">{errors.amount}</div>}
                         </div>
-                        <div className="modal-footer">
-                            <button type="button" className="btn btn-light" onClick={onClose}>Batal</button>
-                            <button type="submit" className="btn btn-success" disabled={processing}>
-                                {processing ? <span className="spinner-border spinner-border-sm me-1" /> : null}
-                                Simpan
-                            </button>
-                        </div>
-                    </form>
+                    </div>
+                    <div className="mb-3">
+                        <label className="form-label">Catatan</label>
+                        <textarea className="form-control" rows="2"
+                            value={data.notes} onChange={e => setData('notes', e.target.value)} />
+                    </div>
                 </div>
-            </div>
-        </div>
+                <div className="modal-footer">
+                    <button type="button" className="btn btn-outline-secondary" onClick={onClose}>Batal</button>
+                    <button type="submit" className="btn btn-success" disabled={processing}>
+                        {processing ? <span className="spinner-border spinner-border-sm me-1" /> : null}
+                        Simpan
+                    </button>
+                </div>
+            </form>
+        </Modal>
     );
 }
 
@@ -184,11 +175,11 @@ export default function Show({ folio }) {
     const { auth } = usePage().props;
     const [showCharge, setShowCharge] = useState(false);
     const [showPayment, setShowPayment] = useState(false);
+    const [isSettling, setIsSettling] = useState(false);
 
     const canCharge = auth.permissions.includes('folio.charge');
     const canPayment = auth.permissions.includes('folio.payment');
     const canSettle = auth.permissions.includes('folio.settle');
-    const canFnb = auth.permissions.includes('fnb.create');
 
     const statusBadge = {
         open: 'badge bg-primary',
@@ -196,9 +187,19 @@ export default function Show({ folio }) {
         void: 'badge bg-secondary',
     };
 
-    function settle() {
-        if (!confirm('Tandai folio ini sebagai settled?')) return;
-        router.post(route('folios.settle', folio.id));
+    async function settle() {
+        const ok = await confirmAction({
+            title: 'Settle Folio',
+            text: `Tandai folio #${folio.folio_number} sebagai settled?`,
+            confirmText: 'Ya, Settle',
+            icon: 'question',
+            confirmButtonColor: '#198754',
+        });
+        if (!ok) return;
+        setIsSettling(true);
+        router.post(route('folios.settle', folio.id), {}, {
+            onFinish: () => setIsSettling(false),
+        });
     }
 
     const checkInRecord = folio.check_in || {};
@@ -218,19 +219,24 @@ export default function Show({ folio }) {
     let roomCharge = 0;
     let extraBedCharge = 0;
     let fnbCharge = 0;
+    let laundryCharge = 0;
+    let minibarCharge = 0;
+    let otherCharge = 0;
     let tax = 0;
     let serviceCharge = 0;
-    
+
     charges.forEach(c => {
-        if (c.charge_type === 'room') roomCharge += Number(c.amount);
-        else if (c.charge_type === 'extra_bed') extraBedCharge += Number(c.amount);
-        else if (c.charge_type === 'fnb') fnbCharge += Number(c.amount);
-        else if (c.charge_type === 'other' && String(c.description).includes('Tax')) tax += Number(c.amount);
-        else if (c.charge_type === 'other' && String(c.description).includes('Service')) serviceCharge += Number(c.amount);
-        else roomCharge += Number(c.amount);
+        const amt = Number(c.amount);
+        if (c.charge_type === 'room') roomCharge += amt;
+        else if (c.charge_type === 'extra_bed') extraBedCharge += amt;
+        else if (c.charge_type === 'fnb') fnbCharge += amt;
+        else if (c.charge_type === 'laundry') laundryCharge += amt;
+        else if (c.charge_type === 'minibar') minibarCharge += amt;
+        else if (c.charge_type === 'other' && String(c.description).includes('Tax')) tax += amt;
+        else if (c.charge_type === 'other' && String(c.description).includes('Service')) serviceCharge += amt;
+        else otherCharge += amt;
     });
 
-    const additionalCharge = extraBedCharge + fnbCharge;
     const grandTotal = Number(folio.total_charges);
     
     const lastPayment = folio.payments && folio.payments.length > 0 ? folio.payments[folio.payments.length - 1] : null;
@@ -293,8 +299,9 @@ export default function Show({ folio }) {
                                             </button>
                                         )}
                                         {canSettle && (
-                                            <button className="btn btn-sm btn-success" onClick={settle}>
-                                                <i className="bi bi-check-circle me-1" />Settle
+                                            <button className="btn btn-sm btn-success" onClick={settle} disabled={isSettling}>
+                                                {isSettling ? <span className="spinner-border spinner-border-sm me-1" /> : <i className="bi bi-check-circle me-1" />}
+                                                Settle
                                             </button>
                                         )}
                                     </>
@@ -329,7 +336,7 @@ export default function Show({ folio }) {
                                     {folio.charges?.map(c => (
                                         <tr key={c.id}>
                                             <td>{formatTanggal(c.charge_date)}</td>
-                                            <td><span className="badge bg-light text-dark">{chargeTypeLabel[c.charge_type]}</span></td>
+                                            <td><span className="badge bg-body-secondary text-body">{chargeTypeLabel[c.charge_type]}</span></td>
                                             <td>{c.description}</td>
                                             <td className="text-center">{c.quantity}</td>
                                             <td className="text-end">Rp {Number(c.unit_price).toLocaleString('id-ID')}</td>
@@ -503,24 +510,54 @@ export default function Show({ folio }) {
                                 <tbody className="border-bottom">
                                     {charges.length > 0 ? (
                                         <>
-                                            <tr>
-                                                <td className="py-3 border-0">Room Charge</td>
-                                                <td className="py-3 border-0 text-end fw-medium">{roomCharge.toLocaleString('id-ID')}</td>
-                                            </tr>
-                                            {additionalCharge > 0 && (
+                                            {roomCharge > 0 && (
                                                 <tr>
-                                                    <td className="py-3 border-0">Additional Charge (Extra Bed, F&B)</td>
-                                                    <td className="py-3 border-0 text-end fw-medium">{additionalCharge.toLocaleString('id-ID')}</td>
+                                                    <td className="py-3 border-0">Room Charge</td>
+                                                    <td className="py-3 border-0 text-end fw-medium">{roomCharge.toLocaleString('id-ID')}</td>
                                                 </tr>
                                             )}
-                                            <tr>
-                                                <td className="py-3 border-0">Service Charge (10%)</td>
-                                                <td className="py-3 border-0 text-end fw-medium">{serviceCharge.toLocaleString('id-ID')}</td>
-                                            </tr>
-                                            <tr>
-                                                <td className="py-3 border-0">Tax (11%)</td>
-                                                <td className="py-3 border-0 text-end fw-medium">{tax.toLocaleString('id-ID')}</td>
-                                            </tr>
+                                            {extraBedCharge > 0 && (
+                                                <tr>
+                                                    <td className="py-3 border-0">Extra Bed</td>
+                                                    <td className="py-3 border-0 text-end fw-medium">{extraBedCharge.toLocaleString('id-ID')}</td>
+                                                </tr>
+                                            )}
+                                            {fnbCharge > 0 && (
+                                                <tr>
+                                                    <td className="py-3 border-0">Food &amp; Beverage</td>
+                                                    <td className="py-3 border-0 text-end fw-medium">{fnbCharge.toLocaleString('id-ID')}</td>
+                                                </tr>
+                                            )}
+                                            {laundryCharge > 0 && (
+                                                <tr>
+                                                    <td className="py-3 border-0">Laundry</td>
+                                                    <td className="py-3 border-0 text-end fw-medium">{laundryCharge.toLocaleString('id-ID')}</td>
+                                                </tr>
+                                            )}
+                                            {minibarCharge > 0 && (
+                                                <tr>
+                                                    <td className="py-3 border-0">Minibar</td>
+                                                    <td className="py-3 border-0 text-end fw-medium">{minibarCharge.toLocaleString('id-ID')}</td>
+                                                </tr>
+                                            )}
+                                            {otherCharge > 0 && (
+                                                <tr>
+                                                    <td className="py-3 border-0">Other Charges</td>
+                                                    <td className="py-3 border-0 text-end fw-medium">{otherCharge.toLocaleString('id-ID')}</td>
+                                                </tr>
+                                            )}
+                                            {serviceCharge > 0 && (
+                                                <tr>
+                                                    <td className="py-3 border-0">Service Charge (10%)</td>
+                                                    <td className="py-3 border-0 text-end fw-medium">{serviceCharge.toLocaleString('id-ID')}</td>
+                                                </tr>
+                                            )}
+                                            {tax > 0 && (
+                                                <tr>
+                                                    <td className="py-3 border-0">Tax (11%)</td>
+                                                    <td className="py-3 border-0 text-end fw-medium">{tax.toLocaleString('id-ID')}</td>
+                                                </tr>
+                                            )}
                                         </>
                                     ) : (
                                         <tr>
