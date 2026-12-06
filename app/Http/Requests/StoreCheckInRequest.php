@@ -18,7 +18,7 @@ class StoreCheckInRequest extends FormRequest
             'reservation_id' => ['required', 'exists:reservations,id'],
             'room_id'        => ['required', 'exists:rooms,id'],
             'deposit_amount' => ['nullable', 'numeric', 'min:0'],
-            'deposit_method' => ['required_if:deposit_amount,>0', Rule::in(['cash', 'debit', 'credit_card', 'transfer'])],
+            'deposit_method' => ['nullable', Rule::requiredIf(fn () => (float) $this->input('deposit_amount') > 0), Rule::in(['cash', 'debit', 'credit_card', 'transfer'])],
             'notes'          => ['nullable', 'string'],
         ];
     }

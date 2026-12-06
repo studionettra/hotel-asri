@@ -28,6 +28,7 @@ class Payment extends Model
                     'Bank Transfer' => 'transfer',
                     'Credit Card'   => 'credit_card',
                     'Debit Card'    => 'debit_card',
+                    'debit'         => 'debit_card',
                     'E-Wallet'      => 'transfer',
                     'City Ledger'   => 'city_ledger',
                 ];

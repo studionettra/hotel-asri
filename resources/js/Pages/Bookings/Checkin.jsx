@@ -18,10 +18,10 @@ export default function Checkin({ rooms, roomConfigs, checkIn, checkOut, guests 
             room_id: room.id,
             extrabed: config?.extrabed || false,
             breakfast: config?.breakfast || false,
-            pax: 2, // default 2
+            pax: Math.min(2, room.room_type?.max_capacity || 2),
             notes: '',
             guest: {
-                id_type: 'KTP',
+                id_type: 'ktp',
                 id_number: '',
                 full_name: '',
                 gender: '',
@@ -67,9 +67,12 @@ export default function Checkin({ rooms, roomConfigs, checkIn, checkOut, guests 
         if (!value) return;
         const found = guests.find(g => String(g.id_number) === String(value));
         if (found) {
+            const normalizedIdType = ['ktp', 'passport', 'sim'].includes(String(found.id_type || '').toLowerCase())
+                ? String(found.id_type).toLowerCase()
+                : 'ktp';
             const updatedRooms = [...data.rooms];
             updatedRooms[index].guest = {
-                id_type: found.id_type || 'KTP',
+                id_type: normalizedIdType,
                 id_number: found.id_number,
                 full_name: found.full_name,
                 gender: found.gender || '',
@@ -187,22 +190,27 @@ export default function Checkin({ rooms, roomConfigs, checkIn, checkOut, guests 
                                                             <label className="form-label fw-semibold text-muted">ARRIVAL DATE <span className="text-danger">*</span></label>
                                                             <DatePicker className="form-control"
                                                                 min={today}
-                                                                value={data.check_in} onChange={e => { 
-                                                                    setData('check_in', e.target.value); 
-                                                                    // If check_out is earlier than new check_in, update check_out
-                                                                    if (data.check_out && e.target.value >= data.check_out) {
-                                                                        const nextDay = new Date(e.target.value);
-                                                                        nextDay.setDate(nextDay.getDate() + 1);
-                                                                        const nextDayStr = `${nextDay.getFullYear()}-${String(nextDay.getMonth() + 1).padStart(2, '0')}-${String(nextDay.getDate()).padStart(2, '0')}`;
-                                                                        setData(prev => ({...prev, check_in: e.target.value, check_out: nextDayStr}));
+                                                                value={data.check_in} onChange={e => {
+                                                                    const newCheckIn = e.target.value;
+                                                                    let newCheckOut = data.check_out;
+                                                                    if (newCheckIn && (!newCheckOut || newCheckIn >= newCheckOut)) {
+                                                                        const [y, m, d] = newCheckIn.split('-').map(Number);
+                                                                        const nextDay = new Date(y, m - 1, d + 1);
+                                                                        newCheckOut = `${nextDay.getFullYear()}-${String(nextDay.getMonth() + 1).padStart(2, '0')}-${String(nextDay.getDate()).padStart(2, '0')}`;
                                                                     }
-                                                                    setIsSummaryGenerated(false); 
+                                                                    setData(prev => ({ ...prev, check_in: newCheckIn, check_out: newCheckOut }));
+                                                                    setIsSummaryGenerated(false);
                                                                 }} required />
                                                         </div>
                                                         <div className="col-md-6">
                                                             <label className="form-label fw-semibold text-muted">DEPARTURE DATE <span className="text-danger">*</span></label>
                                                             <DatePicker className="form-control"
-                                                                min={data.check_in || today}
+                                                                min={(() => {
+                                                                    const base = data.check_in || today;
+                                                                    const [y, m, d] = base.split('-').map(Number);
+                                                                    const nextDay = new Date(y, m - 1, d + 1);
+                                                                    return `${nextDay.getFullYear()}-${String(nextDay.getMonth() + 1).padStart(2, '0')}-${String(nextDay.getDate()).padStart(2, '0')}`;
+                                                                })()}
                                                                 value={data.check_out} onChange={e => { setData('check_out', e.target.value); setIsSummaryGenerated(false); }} required />
                                                         </div>
                                                     </div>
@@ -224,8 +232,22 @@ export default function Checkin({ rooms, roomConfigs, checkIn, checkOut, guests 
                                                 </div>
                                                 <div className="col-md-6">
                                                     <label className="form-label fw-semibold text-muted mb-0">NO. OF PERSON</label>
-                                                    <input type="text" className="form-control bg-light mt-2" value={roomData.pax} disabled />
-                                                    <small className="text-primary mt-1 d-block"><i className="bi bi-info-circle me-1"></i>Maks. {roomData.pax} tamu/kamar</small>
+                                                    <input
+                                                        type="number"
+                                                        min={1}
+                                                        max={room.room_type?.max_capacity || 10}
+                                                        className="form-control mt-2"
+                                                        value={roomData.pax}
+                                                        onChange={e => {
+                                                            const maxCap = room.room_type?.max_capacity || 10;
+                                                            const val = Math.max(1, Math.min(maxCap, parseInt(e.target.value, 10) || 1));
+                                                            const updatedRooms = [...data.rooms];
+                                                            updatedRooms[idx].pax = val;
+                                                            setData('rooms', updatedRooms);
+                                                        }}
+                                                        required
+                                                    />
+                                                    <small className="text-primary mt-1 d-block"><i className="bi bi-info-circle me-1"></i>Maks. {room.room_type?.max_capacity} tamu/kamar</small>
                                                 </div>
                                                 <div className="col-md-6">
                                                     <label className="form-label fw-semibold text-muted">ROOM TYPE</label>
@@ -254,9 +276,9 @@ export default function Checkin({ rooms, roomConfigs, checkIn, checkOut, guests 
                                                     <select className="form-select"
                                                         value={roomData.guest.id_type}
                                                         onChange={e => handleGuestChange(idx, 'id_type', e.target.value)} required>
-                                                        <option value="KTP">KTP</option>
-                                                        <option value="Passport">Passport</option>
-                                                        <option value="Kitas">Kitas</option>
+                                                        <option value="ktp">KTP</option>
+                                                        <option value="passport">Passport</option>
+                                                        <option value="sim">SIM</option>
                                                     </select>
                                                 </div>
                                                 <div className="col-md-8 mb-2">

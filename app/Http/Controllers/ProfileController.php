@@ -32,11 +32,6 @@ class ProfileController extends Controller
         ]);
 
         $request->user()->fill($validated);
-
-        if ($request->user()->isDirty('email')) {
-            $request->user()->email_verified_at = null;
-        }
-
         $request->user()->save();
 
         return back()->with('success', 'Profil berhasil diperbarui.');

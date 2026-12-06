@@ -68,7 +68,7 @@ class LaundryController extends Controller
             if ($laundryItem->createdBy) {
                 $laundryItem->createdBy->notify(new \App\Notifications\LaundryOrderCompleted($laundryItem));
             } else {
-                $foUsers = \App\Models\User::permission('front_office.view')->get();
+                $foUsers = \App\Models\User::permission('reservation.view')->get();
                 \Illuminate\Support\Facades\Notification::send($foUsers, new \App\Notifications\LaundryOrderCompleted($laundryItem));
             }
         }

@@ -8,19 +8,22 @@ export default function Confirmed({ booking }) {
 
     const firstRes = booking.reservations && booking.reservations.length > 0 ? booking.reservations[0] : null;
     const guest = firstRes?.guest || {};
-    const checkInRecord = firstRes?.check_in || {};
-    const folio = checkInRecord?.guest_folio || {};
-    const charges = folio?.charges || [];
+    const charges = booking.reservations
+        ? booking.reservations.flatMap(r => r.check_in?.guest_folio?.charges || [])
+        : [];
     
     // Aggregate dates and nights
     const arrivalDate = firstRes ? new Date(firstRes.check_in_date).toLocaleDateString('id-ID', {day: '2-digit', month: 'long', year: 'numeric'}) : '';
     const departureDate = firstRes ? new Date(firstRes.check_out_date).toLocaleDateString('id-ID', {day: '2-digit', month: 'long', year: 'numeric'}) : '';
     const totalNight = firstRes ? Math.round((new Date(firstRes.check_out_date) - new Date(firstRes.check_in_date)) / (1000 * 60 * 60 * 24)) : 0;
     
-    // Combine room types & adults
-    const roomTypesList = booking.reservations ? booking.reservations.map(r => r.room_type?.name) : [];
+    // Combine room types, room numbers & adults
+    const roomTypesList = booking.reservations ? booking.reservations.map(r => r.room_type?.name).filter(Boolean) : [];
     const uniqueRoomTypes = [...new Set(roomTypesList)];
-    const roomTypes = uniqueRoomTypes.length > 0 ? uniqueRoomTypes.join(', ') : '';
+    const roomNumbers = booking.reservations ? booking.reservations.map(r => r.room?.room_number).filter(Boolean).join(', ') : '';
+    const roomTypes = uniqueRoomTypes.length > 0
+        ? `${uniqueRoomTypes.join(', ')}${roomNumbers ? ` (${roomNumbers})` : ''}`
+        : '';
     const totalGuest = booking.reservations ? booking.reservations.reduce((sum, r) => sum + r.adults, 0) : 0;
 
     // Calculate Payment Breakdown

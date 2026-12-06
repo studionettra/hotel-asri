@@ -13,7 +13,7 @@ export default function Create({ menuItems, rooms, guests }) {
     const initialGuestId = urlParams.get('guest_id') || '';
     const initialRoomId = urlParams.get('room_id') || '';
 
-    const { data, setData, post, processing, errors } = useForm({
+    const { data, setData, post, transform, processing, errors } = useForm({
         order_type:   initialRoomId ? 'room_service' : 'dine_in',
         guest_id:     initialGuestId,
         room_id:      initialRoomId,
@@ -67,16 +67,15 @@ export default function Create({ menuItems, rooms, guests }) {
     function submit(e) {
         e.preventDefault();
         if (cartItems.length === 0) return;
-        post(route('fnb.orders.store'), {
-            data: {
-                ...data,
-                items: cartItems.map(i => ({
-                    menu_item_id: i.menu_item_id,
-                    quantity:     i.quantity,
-                    notes:        i.notes,
-                })),
-            },
-        });
+        transform((formData) => ({
+            ...formData,
+            items: cartItems.map(i => ({
+                menu_item_id: i.menu_item_id,
+                quantity:     i.quantity,
+                notes:        i.notes,
+            })),
+        }));
+        post(route('fnb.orders.store'));
     }
 
     // Group menu items by category
@@ -108,28 +107,31 @@ export default function Create({ menuItems, rooms, guests }) {
                                 {data.order_type === 'dine_in' && (
                                     <div className="mb-3">
                                         <label className="form-label">No. Meja</label>
-                                        <input type="text" className="form-control"
+                                        <input type="text" className={`form-control ${errors.table_number ? 'is-invalid' : ''}`}
                                             value={data.table_number} onChange={e => setData('table_number', e.target.value)}
                                             placeholder="A1, B2, dst." />
+                                        {errors.table_number && <div className="invalid-feedback">{errors.table_number}</div>}
                                     </div>
                                 )}
 
                                 {data.order_type === 'room_service' && (
                                     <div className="mb-3">
                                         <label className="form-label">Kamar</label>
-                                        <select className="form-select" value={data.room_id} onChange={e => setData('room_id', e.target.value)}>
+                                        <select className={`form-select ${errors.room_id ? 'is-invalid' : ''}`} value={data.room_id} onChange={e => setData('room_id', e.target.value)}>
                                             <option value="">-- Pilih Kamar --</option>
                                             {rooms.map(r => <option key={r.id} value={r.id}>{r.room_number}</option>)}
                                         </select>
+                                        {errors.room_id && <div className="invalid-feedback">{errors.room_id}</div>}
                                     </div>
                                 )}
 
                                 <div className="mb-3">
                                     <label className="form-label">Tamu (Opsional)</label>
-                                    <select className="form-select" value={data.guest_id} onChange={e => setData('guest_id', e.target.value)}>
+                                    <select className={`form-select ${errors.guest_id ? 'is-invalid' : ''}`} value={data.guest_id} onChange={e => setData('guest_id', e.target.value)}>
                                         <option value="">-- Pilih Tamu --</option>
                                         {guests.map(g => <option key={g.id} value={g.id}>{g.full_name}</option>)}
                                     </select>
+                                    {errors.guest_id && <div className="invalid-feedback">{errors.guest_id}</div>}
                                 </div>
 
                                 <div className="mb-3">
@@ -159,6 +161,7 @@ export default function Create({ menuItems, rooms, guests }) {
                                 </div>
                             </div>
                             <div className="card-footer">
+                                {errors.items && <div className="alert alert-danger py-2 small mb-2">{errors.items}</div>}
                                 <button type="submit" className="btn btn-primary w-100" disabled={processing || cartItems.length === 0}>
                                     {processing ? <span className="spinner-border spinner-border-sm me-1" /> : null}
                                     Buat Pesanan ({cartItems.length} item)

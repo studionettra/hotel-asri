@@ -2,16 +2,21 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
-use App\Models\Reservation;
-use App\Models\HousekeepingTask;
 use App\Models\FnbOrder;
 use App\Models\FolioCharge;
+use App\Models\GuestFolio;
+use App\Models\HousekeepingTask;
 use App\Models\LaundryItem;
+use App\Models\MenuItem;
+use App\Models\Reservation;
 use App\Models\User;
 use App\Notifications\ExtraBedRequested;
+use App\Notifications\FnbOrderRequested;
+use App\Notifications\LaundryOrderRequested;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
+use Illuminate\Validation\Rule;
 
 class FrontOfficeServiceController extends Controller
 {
@@ -19,19 +24,25 @@ class FrontOfficeServiceController extends Controller
     {
         $request->validate([
             'price' => ['required', 'numeric', 'min:0'],
-            'notes' => ['nullable', 'string']
+            'notes' => ['nullable', 'string'],
         ]);
 
         $checkIn = $reservation->checkIn;
-        if (!$checkIn || !$checkIn->guestFolio) {
-            return back()->with('error', 'Tamu belum check-in atau tidak ada Folio.');
+        if (! $checkIn || ! $checkIn->guestFolio || $reservation->status !== 'checked_in' || $checkIn->checkOut()->exists()) {
+            return back()->with('error', 'Tamu belum check-in atau sudah check-out.');
         }
 
-        DB::transaction(function () use ($request, $reservation, $checkIn) {
-            // 1. Create charge in Folio
+        if ($checkIn->guestFolio->status !== 'open') {
+            return back()->with('error', 'Folio tamu sudah ditutup.');
+        }
+
+        DB::transaction(function () use ($request, $checkIn) {
+            $folio = GuestFolio::lockForUpdate()->findOrFail($checkIn->guestFolio->id);
+            abort_if($folio->status !== 'open', 422, 'Folio tamu sudah ditutup.');
+
             FolioCharge::create([
-                'folio_id'    => $checkIn->guestFolio->id,
-                'charge_type' => 'extrabed',
+                'folio_id'    => $folio->id,
+                'charge_type' => 'extra_bed',
                 'description' => 'Extrabed' . ($request->notes ? ' - ' . $request->notes : ''),
                 'quantity'    => 1,
                 'unit_price'  => $request->price,
@@ -39,11 +50,10 @@ class FrontOfficeServiceController extends Controller
                 'charge_date' => today(),
                 'created_by'  => auth()->id(),
             ]);
-            $checkIn->guestFolio->recalculate();
+            $folio->recalculate();
 
-            // 2. Create Housekeeping Task
-            HousekeepingTask::create([
-                'room_id'    => $reservation->room_id,
+            $task = HousekeepingTask::create([
+                'room_id'    => $checkIn->room_id,
                 'task_type'  => 'extrabed',
                 'priority'   => 'high',
                 'status'     => 'pending',
@@ -62,57 +72,67 @@ class FrontOfficeServiceController extends Controller
     public function orderFnb(Request $request, Reservation $reservation)
     {
         $request->validate([
-            'menu_item_id' => ['required', 'exists:menu_items,id'],
+            'menu_item_id' => [
+                'required',
+                Rule::exists('menu_items', 'id')->whereNull('deleted_at')->where('is_available', true),
+            ],
             'quantity'     => ['required', 'integer', 'min:1'],
-            'notes'        => ['nullable', 'string']
+            'notes'        => ['nullable', 'string'],
         ]);
 
         $checkIn = $reservation->checkIn;
-        if (!$checkIn || !$checkIn->guestFolio) {
-            return back()->with('error', 'Tamu belum check-in atau tidak ada Folio.');
+        if (! $checkIn || ! $checkIn->guestFolio || $reservation->status !== 'checked_in' || $checkIn->checkOut()->exists()) {
+            return back()->with('error', 'Tamu belum check-in atau sudah check-out.');
+        }
+
+        if ($checkIn->guestFolio->status !== 'open') {
+            return back()->with('error', 'Folio tamu sudah ditutup.');
         }
 
         DB::transaction(function () use ($request, $reservation, $checkIn) {
-            $menuItem = \App\Models\MenuItem::find($request->menu_item_id);
-            $totalPrice = $menuItem->price * $request->quantity;
+            $folio = GuestFolio::lockForUpdate()->findOrFail($checkIn->guestFolio->id);
+            abort_if($folio->status !== 'open', 422, 'Folio tamu sudah ditutup.');
 
-            // 1. Create charge in Folio
+            $menuItem = MenuItem::findOrFail($request->menu_item_id);
+            $subtotal = $menuItem->price * $request->quantity;
+            $tax      = round($subtotal * 0.11, 2);
+            $total    = $subtotal + $tax;
+
             FolioCharge::create([
-                'folio_id'    => $checkIn->guestFolio->id,
+                'folio_id'    => $folio->id,
                 'charge_type' => 'fnb',
-                'description' => 'F&B: ' . $menuItem->name,
+                'description' => 'F&B: ' . $menuItem->name . ' (incl. PPN 11%)',
                 'quantity'    => $request->quantity,
-                'unit_price'  => $menuItem->price,
-                'amount'      => $totalPrice,
+                'unit_price'  => round($total / $request->quantity, 2),
+                'amount'      => $total,
                 'charge_date' => today(),
                 'created_by'  => auth()->id(),
             ]);
-            $checkIn->guestFolio->recalculate();
+            $folio->recalculate();
 
-            // 2. Create FnbOrder for F&B Department
             $order = FnbOrder::create([
-                'order_number' => FnbOrder::generateNumber(),
-                'order_type'   => 'room_service',
-                'guest_id'     => $reservation->guest_id,
-                'room_id'      => $reservation->room_id,
-                'status'       => 'pending',
-                'created_by'   => auth()->id(),
-                'notes'        => 'Pemesanan dari FO: ' . $request->notes,
+                'order_number'   => FnbOrder::generateNumber(),
+                'order_type'     => 'room_service',
+                'guest_id'       => $reservation->guest_id,
+                'room_id'        => $checkIn->room_id,
+                'status'         => 'pending',
+                'payment_method' => 'room_charge',
+                'paid_at'        => now(),
+                'created_by'     => auth()->id(),
+                'notes'          => $request->notes ? 'Pemesanan dari FO: ' . $request->notes : 'Pemesanan dari FO',
             ]);
 
-            // 3. Add Item
             $order->items()->create([
                 'menu_item_id' => $menuItem->id,
-                'item_name'  => $menuItem->name,
-                'quantity'   => $request->quantity,
-                'unit_price' => $menuItem->price,
-                'subtotal'   => $totalPrice,
-                'notes'      => $request->notes,
+                'item_name'    => $menuItem->name,
+                'quantity'     => $request->quantity,
+                'unit_price'   => $menuItem->price,
+                'subtotal'     => $subtotal,
+                'notes'        => $request->notes,
             ]);
-            
-            // Notification for F&B
+
             $fnbUsers = User::permission('fnb.view')->get();
-            Notification::send($fnbUsers, new \App\Notifications\FnbOrderRequested($order));
+            Notification::send($fnbUsers, new FnbOrderRequested($order));
         });
 
         return back()->with('success', 'Pesanan F&B berhasil dibuat dan diteruskan ke bagian F&B.');
@@ -130,43 +150,49 @@ class FrontOfficeServiceController extends Controller
         ]);
 
         $checkIn = $reservation->checkIn;
-        if (!$checkIn || !$checkIn->guestFolio) {
-            return back()->with('error', 'Tamu belum check-in atau tidak ada Folio.');
+        if (! $checkIn || ! $checkIn->guestFolio || $reservation->status !== 'checked_in' || $checkIn->checkOut()->exists()) {
+            return back()->with('error', 'Tamu belum check-in atau sudah check-out.');
+        }
+
+        if ($checkIn->guestFolio->status !== 'open') {
+            return back()->with('error', 'Folio tamu sudah ditutup.');
         }
 
         DB::transaction(function () use ($data, $checkIn, $reservation) {
-            $total_price = $data['quantity'] * $data['unit_price'];
-            
+            $folio = GuestFolio::lockForUpdate()->findOrFail($checkIn->guestFolio->id);
+            abort_if($folio->status !== 'open', 422, 'Folio tamu sudah ditutup.');
+
+            $totalPrice = $data['quantity'] * $data['unit_price'];
+
             FolioCharge::create([
-                'folio_id'    => $checkIn->guestFolio->id,
+                'folio_id'    => $folio->id,
                 'charge_type' => 'laundry',
                 'description' => 'Laundry: ' . $data['item_name'] . ($data['notes'] ? ' - ' . $data['notes'] : ''),
                 'quantity'    => $data['quantity'],
                 'unit_price'  => $data['unit_price'],
-                'amount'      => $total_price,
+                'amount'      => $totalPrice,
                 'charge_date' => now()->toDateString(),
                 'created_by'  => auth()->id(),
             ]);
-            $checkIn->guestFolio->recalculate();
+            $folio->recalculate();
 
             $laundry = LaundryItem::create([
-                'guest_id'          => $reservation->guest_id,
-                'room_id'           => $checkIn->room_id,
-                'item_name'         => $data['item_name'],
-                'item_type'         => $data['item_type'],
-                'quantity'          => $data['quantity'],
-                'service_type'      => $data['service_type'],
-                'unit_price'        => $data['unit_price'],
-                'total_price'       => $total_price,
-                'status'            => 'received',
-                'received_at'       => now(),
-                'notes'             => 'Pesanan dari FO' . ($data['notes'] ? ': ' . $data['notes'] : ''),
-                'created_by'        => auth()->id(),
+                'guest_id'     => $reservation->guest_id,
+                'room_id'      => $checkIn->room_id,
+                'item_name'    => $data['item_name'],
+                'item_type'    => $data['item_type'],
+                'quantity'     => $data['quantity'],
+                'service_type' => $data['service_type'],
+                'unit_price'   => $data['unit_price'],
+                'total_price'  => $totalPrice,
+                'status'       => 'received',
+                'received_at'  => now(),
+                'notes'        => 'Pesanan dari FO' . ($data['notes'] ? ': ' . $data['notes'] : ''),
+                'created_by'   => auth()->id(),
             ]);
-            
-            // Notification for Housekeeping (Laundry)
+
             $hkUsers = User::permission('housekeeping.view')->get();
-            Notification::send($hkUsers, new \App\Notifications\LaundryOrderRequested($laundry));
+            Notification::send($hkUsers, new LaundryOrderRequested($laundry));
         });
 
         return back()->with('success', 'Pesanan Laundry berhasil ditambahkan dan diteruskan ke Housekeeping.');

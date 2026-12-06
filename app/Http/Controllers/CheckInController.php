@@ -5,12 +5,12 @@ namespace App\Http\Controllers;
 use App\Http\Requests\StoreCheckInRequest;
 use App\Models\CheckIn;
 use App\Models\GuestFolio;
-use App\Models\HousekeepingTask;
 use App\Models\Payment;
 use App\Models\Reservation;
 use App\Models\Room;
 use App\Services\ReservationService;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 
 class CheckInController extends Controller
@@ -33,42 +33,55 @@ class CheckInController extends Controller
 
     public function store(StoreCheckInRequest $request)
     {
-        $data        = $request->validated();
-        $reservation = Reservation::findOrFail($data['reservation_id']);
+        $data = $request->validated();
 
-        abort_if($reservation->status !== 'confirmed', 422, 'Reservasi tidak dalam status confirmed.');
+        DB::transaction(function () use ($data) {
+            $reservation = Reservation::with('roomType')->lockForUpdate()->findOrFail($data['reservation_id']);
+            abort_if($reservation->status !== 'confirmed', 422, 'Reservasi tidak dalam status confirmed.');
 
-        // Validasi room tidak overlap
-        $available = $this->service->checkRoomAvailability(
-            $data['room_id'],
-            $reservation->check_in_date,
-            $reservation->check_out_date,
-            $reservation->id
-        );
-        abort_if(! $available, 422, 'Kamar sudah dipakai reservasi lain pada tanggal tersebut.');
+            $room = Room::lockForUpdate()->findOrFail($data['room_id']);
+            if ((int) $room->room_type_id !== (int) $reservation->room_type_id) {
+                throw ValidationException::withMessages([
+                    'room_id' => 'Kamar yang dipilih tidak sesuai dengan tipe kamar reservasi.',
+                ]);
+            }
 
-        DB::transaction(function () use ($data, $reservation) {
-            // Assign room ke reservasi
+            if (! in_array($room->status, ['vc', 'vi'], true)) {
+                throw ValidationException::withMessages([
+                    'room_id' => 'Kamar tidak dalam status siap huni (Vacant Clean / Vacant Inspected).',
+                ]);
+            }
+
+            $available = $this->service->checkRoomAvailability(
+                $room->id,
+                $reservation->check_in_date->toDateString(),
+                $reservation->check_out_date->toDateString(),
+                $reservation->id
+            );
+
+            if (! $available) {
+                throw ValidationException::withMessages([
+                    'room_id' => 'Kamar sudah dipakai reservasi lain pada tanggal tersebut.',
+                ]);
+            }
+
             $reservation->update([
-                'room_id' => $data['room_id'],
+                'room_id' => $room->id,
                 'status'  => 'checked_in',
             ]);
 
-            // Update room status → oc
-            Room::find($data['room_id'])->update(['status' => 'oc']);
+            $room->update(['status' => 'oc']);
 
-            // Buat check_in record
             $checkIn = CheckIn::create([
-                'reservation_id'  => $reservation->id,
-                'room_id'         => $data['room_id'],
-                'check_in_time'   => now(),
-                'deposit_amount'  => $data['deposit_amount'] ?? 0,
-                'deposit_method'  => $data['deposit_method'] ?? null,
-                'processed_by'    => auth()->id(),
-                'notes'           => $data['notes'] ?? null,
+                'reservation_id' => $reservation->id,
+                'room_id'        => $room->id,
+                'check_in_time'  => now(),
+                'deposit_amount' => $data['deposit_amount'] ?? 0,
+                'deposit_method' => ! empty($data['deposit_amount']) && $data['deposit_amount'] > 0 ? $data['deposit_method'] : null,
+                'processed_by'   => auth()->id(),
+                'notes'          => $data['notes'] ?? null,
             ]);
 
-            // Buat guest folio
             $folio = GuestFolio::create([
                 'folio_number'   => GuestFolio::generateNumber(),
                 'guest_id'       => $reservation->guest_id,
@@ -79,21 +92,19 @@ class CheckInController extends Controller
                 'balance'        => 0,
             ]);
 
-            // Catat room charge (harga kamar x jumlah malam)
-            $nights = $reservation->check_in_date->diffInDays($reservation->check_out_date);
+            $nights = max(1, $reservation->check_in_date->diffInDays($reservation->check_out_date));
             $folio->charges()->create([
-                'charge_type'  => 'room',
-                'description'  => "Room charge: {$reservation->roomType->name} × {$nights} malam",
-                'quantity'     => $nights,
-                'unit_price'   => $reservation->roomType->base_price,
-                'amount'       => $nights * $reservation->roomType->base_price,
-                'charge_date'  => now()->toDateString(),
+                'charge_type'    => 'room',
+                'description'    => "Room charge: {$reservation->roomType->name} × {$nights} malam",
+                'quantity'       => $nights,
+                'unit_price'     => $reservation->roomType->base_price,
+                'amount'         => $nights * $reservation->roomType->base_price,
+                'charge_date'    => now()->toDateString(),
                 'reference_type' => Reservation::class,
                 'reference_id'   => $reservation->id,
-                'created_by'   => auth()->id(),
+                'created_by'     => auth()->id(),
             ]);
 
-            // Jika ada deposit, catat ke payments
             if (! empty($data['deposit_amount']) && $data['deposit_amount'] > 0) {
                 Payment::create([
                     'folio_id'       => $folio->id,
@@ -106,6 +117,8 @@ class CheckInController extends Controller
                     'created_by'     => auth()->id(),
                 ]);
             }
+
+            $folio->recalculate();
         });
 
         return redirect()->route('reservations.index')->with('success', 'Check-In berhasil diproses.');
