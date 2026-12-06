@@ -1,0 +1,127 @@
+name: Deploy Hotel Asri to Hostdata
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  build-and-deploy:
+    name: Build Assets & Deploy via SSH
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install NPM dependencies & build Vite assets
+        run: |
+          npm ci
+          npm run build
+          rm -f public/hot
+          test -f public/build/manifest.json
+
+      - name: Package release archive
+        run: |
+          tar \
+            --exclude='.git' \
+            --exclude='.github' \
+            --exclude='.agents' \
+            --exclude='node_modules' \
+            --exclude='vendor' \
+            --exclude='tests' \
+            --exclude='.env' \
+            --exclude='.env.backup' \
+            --exclude='.env.production' \
+            --exclude='public/hot' \
+            --exclude='public/storage' \
+            --exclude='storage/*.key' \
+            --exclude='storage/logs/*' \
+            --exclude='storage/framework/cache/data/*' \
+            --exclude='storage/framework/sessions/*' \
+            --exclude='storage/framework/views/*' \
+            --exclude='database/*.sqlite*' \
+            -czf /tmp/hotel-asri-release.tar.gz .
+
+      - name: Deploy to Hostdata via SSH
+        env:
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+          SSH_PORT: ${{ secrets.SSH_PORT }}
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          DEPLOY_PATH: ${{ secrets.DEPLOY_PATH }}
+        run: |
+          set -euo pipefail
+
+          if [ -z "$SSH_HOST" ] || [ -z "$SSH_USER" ] || [ -z "$SSH_PRIVATE_KEY" ] || [ -z "$DEPLOY_PATH" ]; then
+            echo "Missing required secrets: SSH_HOST, SSH_USER, SSH_PRIVATE_KEY, DEPLOY_PATH"
+            exit 1
+          fi
+
+          PORT="${SSH_PORT:-22}"
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+
+          printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          trap 'rm -f ~/.ssh/deploy_key /tmp/hotel-asri-release.tar.gz' EXIT
+
+          ssh-keyscan -p "$PORT" -H "$SSH_HOST" >> ~/.ssh/known_hosts 2>/dev/null || true
+
+          scp -i ~/.ssh/deploy_key -P "$PORT" -o StrictHostKeyChecking=accept-new \
+            /tmp/hotel-asri-release.tar.gz \
+            "$SSH_USER@$SSH_HOST:~/hotel-asri-release.tar.gz"
+
+          ssh -i ~/.ssh/deploy_key -p "$PORT" -o StrictHostKeyChecking=accept-new \
+            "$SSH_USER@$SSH_HOST" bash -s -- "$DEPLOY_PATH" <<'EOF'
+            set -euo pipefail
+            APP_DIR="$1"
+
+            mkdir -p "$APP_DIR"
+            cd "$APP_DIR"
+
+            mkdir -p \
+              storage/app/public \
+              storage/framework/cache/data \
+              storage/framework/sessions \
+              storage/framework/views \
+              storage/logs \
+              bootstrap/cache
+
+            HAS_ENV=0
+            if [ -f .env ] && [ -f artisan ]; then
+              HAS_ENV=1
+              php artisan down --retry=60 || true
+            fi
+
+            # Hapus direktori kode lama agar file yang dihapus di repo ikut bersih (kecuali .env, storage, vendor)
+            rm -rf app config database resources routes public/build
+            tar -xzf ~/hotel-asri-release.tar.gz -C "$APP_DIR"
+            rm -f ~/hotel-asri-release.tar.gz
+
+            chmod -R 775 storage bootstrap/cache
+
+            COMPOSER_BIN="$(command -v composer || echo /usr/local/bin/composer)"
+            php -d memory_limit=512M "$COMPOSER_BIN" install --no-dev --optimize-autoloader --no-interaction
+
+            if [ "$HAS_ENV" -eq 1 ]; then
+              php artisan migrate --force
+              php artisan optimize:clear
+              php artisan permission:cache-reset || true
+              php artisan optimize
+              php artisan up
+            else
+              echo "WARNING: .env belum ada di $APP_DIR. Buat .env lalu jalankan key:generate, migrate, dan optimize."
+            fi
+          EOF
