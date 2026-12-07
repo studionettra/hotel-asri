@@ -14,12 +14,12 @@ export default function Login({ demoAccounts = [], demoMode = true }) {
 
     function submit(e) {
         e.preventDefault();
-        post(route('login'));
+        post(route('login.store'));
     }
 
     const handleQuickLogin = (account) => {
         setLoadingUser(account.username);
-        router.post(route('login'), {
+        router.post(route('login.store'), {
             username: account.username,
             password: account.password,
             remember: true,

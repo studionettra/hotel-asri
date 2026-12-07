@@ -97,6 +97,8 @@ class AuthController extends Controller
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect()->route('login');
+        Inertia::clearHistory();
+
+        return Inertia::location(route('login'));
     }
 }

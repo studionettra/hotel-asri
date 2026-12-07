@@ -23,8 +23,7 @@ use Illuminate\Support\Facades\Route;
 
 require __DIR__.'/auth.php';
 
-Route::middleware(['auth', 'active'])->group(function () {
-    Route::get('/', fn () => redirect()->route('dashboard'));
+Route::middleware(['nocache', 'auth', 'active'])->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
     
     // Profile Management

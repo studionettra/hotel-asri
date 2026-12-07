@@ -28,8 +28,21 @@ export default function AppLayout({ children, title, breadcrumbs = [] }) {
         });
     }, []);
 
+    useEffect(() => {
+        const handlePageShow = (event) => {
+            if (event.persisted) {
+                window.location.reload();
+            }
+        };
+        window.addEventListener('pageshow', handlePageShow);
+        return () => window.removeEventListener('pageshow', handlePageShow);
+    }, []);
+
     const logout = (e) => {
         e.preventDefault();
+        if (typeof window !== 'undefined') {
+            window.history.replaceState(null, '', window.location.href);
+        }
         router.post(route('logout'));
     };
 
