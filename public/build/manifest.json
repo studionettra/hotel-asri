@@ -1,0 +1,663 @@
+{
+  "_AppLayout-Bh-cNtJC.js": {
+    "file": "assets/AppLayout-Bh-cNtJC.js",
+    "name": "AppLayout",
+    "imports": [
+      "_jsx-runtime-B-hcVAMW.js",
+      "resources/js/app.jsx",
+      "_proxy-CMUQskey.js",
+      "_toast-B0xVjaV6.js"
+    ]
+  },
+  "_DatePicker-CaLTI7i-.js": {
+    "file": "assets/DatePicker-CaLTI7i-.js",
+    "name": "DatePicker",
+    "imports": [
+      "_jsx-runtime-B-hcVAMW.js",
+      "_id-BYh_9NqY.js"
+    ]
+  },
+  "_Modal-DMlqcjn_.js": {
+    "file": "assets/Modal-DMlqcjn_.js",
+    "name": "Modal",
+    "imports": [
+      "_jsx-runtime-B-hcVAMW.js"
+    ]
+  },
+  "_StatCard-560O_tpx.js": {
+    "file": "assets/StatCard-560O_tpx.js",
+    "name": "StatCard",
+    "imports": [
+      "_jsx-runtime-B-hcVAMW.js"
+    ]
+  },
+  "_client-CtwrfFp-.js": {
+    "file": "assets/client-CtwrfFp-.js",
+    "name": "client",
+    "imports": [
+      "_jsx-runtime-B-hcVAMW.js"
+    ]
+  },
+  "_confirm-yeJMeXgg.js": {
+    "file": "assets/confirm-yeJMeXgg.js",
+    "name": "confirm",
+    "imports": [
+      "_jsx-runtime-B-hcVAMW.js",
+      "_toast-B0xVjaV6.js"
+    ]
+  },
+  "_date-tr3SgCDu.js": {
+    "file": "assets/date-tr3SgCDu.js",
+    "name": "date"
+  },
+  "_id-BYh_9NqY.js": {
+    "file": "assets/id-BYh_9NqY.js",
+    "name": "id",
+    "imports": [
+      "_jsx-runtime-B-hcVAMW.js"
+    ],
+    "css": [
+      "assets/id-CveviJq_.css"
+    ]
+  },
+  "_id-CveviJq_.css": {
+    "file": "assets/id-CveviJq_.css",
+    "src": "_id-CveviJq_.css"
+  },
+  "_jsx-runtime-B-hcVAMW.js": {
+    "file": "assets/jsx-runtime-B-hcVAMW.js",
+    "name": "jsx-runtime"
+  },
+  "_proxy-CMUQskey.js": {
+    "file": "assets/proxy-CMUQskey.js",
+    "name": "proxy",
+    "imports": [
+      "_jsx-runtime-B-hcVAMW.js"
+    ]
+  },
+  "_toast-B0xVjaV6.js": {
+    "file": "assets/toast-B0xVjaV6.js",
+    "name": "toast",
+    "imports": [
+      "_jsx-runtime-B-hcVAMW.js"
+    ]
+  },
+  "resources/css/app.css": {
+    "file": "assets/app-D9umI4ZQ.css",
+    "name": "app",
+    "names": [
+      "app.css"
+    ],
+    "src": "resources/css/app.css",
+    "isEntry": true
+  },
+  "resources/css/booking.css": {
+    "file": "assets/booking-BM0jbsnh.css",
+    "name": "booking",
+    "names": [
+      "booking.css"
+    ],
+    "src": "resources/css/booking.css",
+    "isEntry": true
+  },
+  "resources/js/Pages/ActivityLog/Index.jsx": {
+    "file": "assets/Index-BZXwPmf4.js",
+    "name": "Index",
+    "src": "resources/js/Pages/ActivityLog/Index.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "_jsx-runtime-B-hcVAMW.js",
+      "resources/js/app.jsx",
+      "_AppLayout-Bh-cNtJC.js",
+      "_DatePicker-CaLTI7i-.js",
+      "_date-tr3SgCDu.js"
+    ]
+  },
+  "resources/js/Pages/Auth/Login.jsx": {
+    "file": "assets/Login-DPj3UwZn.js",
+    "name": "Login",
+    "src": "resources/js/Pages/Auth/Login.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "_jsx-runtime-B-hcVAMW.js",
+      "resources/js/app.jsx",
+      "_toast-B0xVjaV6.js"
+    ]
+  },
+  "resources/js/Pages/Availability/Index.jsx": {
+    "file": "assets/Index-DjQWC2M2.js",
+    "name": "Index",
+    "src": "resources/js/Pages/Availability/Index.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "_jsx-runtime-B-hcVAMW.js",
+      "resources/js/app.jsx",
+      "_AppLayout-Bh-cNtJC.js",
+      "_toast-B0xVjaV6.js",
+      "_DatePicker-CaLTI7i-.js"
+    ]
+  },
+  "resources/js/Pages/Bookings/Checkin.jsx": {
+    "file": "assets/Checkin-xCWprz5c.js",
+    "name": "Checkin",
+    "src": "resources/js/Pages/Bookings/Checkin.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "_jsx-runtime-B-hcVAMW.js",
+      "resources/js/app.jsx",
+      "_AppLayout-Bh-cNtJC.js",
+      "_toast-B0xVjaV6.js",
+      "_DatePicker-CaLTI7i-.js"
+    ]
+  },
+  "resources/js/Pages/Bookings/Confirmed.jsx": {
+    "file": "assets/Confirmed-DQLz1gzP.js",
+    "name": "Confirmed",
+    "src": "resources/js/Pages/Bookings/Confirmed.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "_jsx-runtime-B-hcVAMW.js",
+      "resources/js/app.jsx",
+      "_date-tr3SgCDu.js"
+    ]
+  },
+  "resources/js/Pages/CheckIns/Create.jsx": {
+    "file": "assets/Create-CPrQtVa7.js",
+    "name": "Create",
+    "src": "resources/js/Pages/CheckIns/Create.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "_jsx-runtime-B-hcVAMW.js",
+      "resources/js/app.jsx",
+      "_AppLayout-Bh-cNtJC.js",
+      "_date-tr3SgCDu.js"
+    ]
+  },
+  "resources/js/Pages/CheckOuts/Create.jsx": {
+    "file": "assets/Create-CzzlTpGk.js",
+    "name": "Create",
+    "src": "resources/js/Pages/CheckOuts/Create.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "_jsx-runtime-B-hcVAMW.js",
+      "resources/js/app.jsx",
+      "_AppLayout-Bh-cNtJC.js",
+      "_toast-B0xVjaV6.js",
+      "_date-tr3SgCDu.js"
+    ]
+  },
+  "resources/js/Pages/Dashboard/Index.jsx": {
+    "file": "assets/Index-CVKDxdQQ.js",
+    "name": "Index",
+    "src": "resources/js/Pages/Dashboard/Index.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "_jsx-runtime-B-hcVAMW.js",
+      "_AppLayout-Bh-cNtJC.js",
+      "resources/js/Pages/Dashboard/Partials/AdminDashboard.jsx",
+      "resources/js/Pages/Dashboard/Partials/FODashboard.jsx",
+      "resources/js/Pages/Dashboard/Partials/HKDashboard.jsx",
+      "resources/js/Pages/Dashboard/Partials/FnBDashboard.jsx"
+    ]
+  },
+  "resources/js/Pages/Dashboard/Partials/AdminDashboard.jsx": {
+    "file": "assets/AdminDashboard-DVp4XSQJ.js",
+    "name": "AdminDashboard",
+    "src": "resources/js/Pages/Dashboard/Partials/AdminDashboard.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "_jsx-runtime-B-hcVAMW.js",
+      "_StatCard-560O_tpx.js"
+    ]
+  },
+  "resources/js/Pages/Dashboard/Partials/FODashboard.jsx": {
+    "file": "assets/FODashboard-Di4ZN0hb.js",
+    "name": "FODashboard",
+    "src": "resources/js/Pages/Dashboard/Partials/FODashboard.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "_jsx-runtime-B-hcVAMW.js",
+      "resources/js/app.jsx",
+      "_StatCard-560O_tpx.js"
+    ]
+  },
+  "resources/js/Pages/Dashboard/Partials/FnBDashboard.jsx": {
+    "file": "assets/FnBDashboard-56kbaF2L.js",
+    "name": "FnBDashboard",
+    "src": "resources/js/Pages/Dashboard/Partials/FnBDashboard.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "_jsx-runtime-B-hcVAMW.js",
+      "resources/js/app.jsx",
+      "_StatCard-560O_tpx.js"
+    ]
+  },
+  "resources/js/Pages/Dashboard/Partials/HKDashboard.jsx": {
+    "file": "assets/HKDashboard-BmT-tKsJ.js",
+    "name": "HKDashboard",
+    "src": "resources/js/Pages/Dashboard/Partials/HKDashboard.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "_jsx-runtime-B-hcVAMW.js",
+      "resources/js/app.jsx",
+      "_StatCard-560O_tpx.js"
+    ]
+  },
+  "resources/js/Pages/Floors/Index.jsx": {
+    "file": "assets/Index-CiIQqNG2.js",
+    "name": "Index",
+    "src": "resources/js/Pages/Floors/Index.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "_jsx-runtime-B-hcVAMW.js",
+      "resources/js/app.jsx",
+      "_AppLayout-Bh-cNtJC.js",
+      "_confirm-yeJMeXgg.js"
+    ]
+  },
+  "resources/js/Pages/Fnb/Menu/Index.jsx": {
+    "file": "assets/Index-DK0CJFkd.js",
+    "name": "Index",
+    "src": "resources/js/Pages/Fnb/Menu/Index.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "_jsx-runtime-B-hcVAMW.js",
+      "resources/js/app.jsx",
+      "_AppLayout-Bh-cNtJC.js",
+      "_confirm-yeJMeXgg.js",
+      "_Modal-DMlqcjn_.js"
+    ]
+  },
+  "resources/js/Pages/Fnb/Orders/Create.jsx": {
+    "file": "assets/Create-tIN0h1Bq.js",
+    "name": "Create",
+    "src": "resources/js/Pages/Fnb/Orders/Create.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "_jsx-runtime-B-hcVAMW.js",
+      "resources/js/app.jsx",
+      "_AppLayout-Bh-cNtJC.js"
+    ]
+  },
+  "resources/js/Pages/Fnb/Orders/Index.jsx": {
+    "file": "assets/Index-DIRi02Uc.js",
+    "name": "Index",
+    "src": "resources/js/Pages/Fnb/Orders/Index.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "_jsx-runtime-B-hcVAMW.js",
+      "resources/js/app.jsx",
+      "_AppLayout-Bh-cNtJC.js",
+      "_date-tr3SgCDu.js",
+      "_confirm-yeJMeXgg.js",
+      "_Modal-DMlqcjn_.js"
+    ]
+  },
+  "resources/js/Pages/Fnb/Orders/Show.jsx": {
+    "file": "assets/Show-FF5n8nLH.js",
+    "name": "Show",
+    "src": "resources/js/Pages/Fnb/Orders/Show.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "_jsx-runtime-B-hcVAMW.js",
+      "resources/js/app.jsx",
+      "_AppLayout-Bh-cNtJC.js",
+      "_date-tr3SgCDu.js",
+      "_confirm-yeJMeXgg.js"
+    ]
+  },
+  "resources/js/Pages/Folios/Show.jsx": {
+    "file": "assets/Show-9UwzqBJf.js",
+    "name": "Show",
+    "src": "resources/js/Pages/Folios/Show.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "_jsx-runtime-B-hcVAMW.js",
+      "resources/js/app.jsx",
+      "_AppLayout-Bh-cNtJC.js",
+      "_DatePicker-CaLTI7i-.js",
+      "_date-tr3SgCDu.js",
+      "_confirm-yeJMeXgg.js",
+      "_Modal-DMlqcjn_.js"
+    ]
+  },
+  "resources/js/Pages/Guests/Index.jsx": {
+    "file": "assets/Index-HAB7d1XY.js",
+    "name": "Index",
+    "src": "resources/js/Pages/Guests/Index.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "_jsx-runtime-B-hcVAMW.js",
+      "resources/js/app.jsx",
+      "_AppLayout-Bh-cNtJC.js",
+      "_DatePicker-CaLTI7i-.js",
+      "_confirm-yeJMeXgg.js",
+      "_Modal-DMlqcjn_.js"
+    ]
+  },
+  "resources/js/Pages/Guests/Show.jsx": {
+    "file": "assets/Show-CVNfG0kN.js",
+    "name": "Show",
+    "src": "resources/js/Pages/Guests/Show.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "_jsx-runtime-B-hcVAMW.js",
+      "resources/js/app.jsx",
+      "_AppLayout-Bh-cNtJC.js",
+      "_date-tr3SgCDu.js"
+    ]
+  },
+  "resources/js/Pages/Housekeeping/Charges/Index.jsx": {
+    "file": "assets/Index-DtLf1_1f.js",
+    "name": "Index",
+    "src": "resources/js/Pages/Housekeeping/Charges/Index.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "_jsx-runtime-B-hcVAMW.js",
+      "resources/js/app.jsx",
+      "_AppLayout-Bh-cNtJC.js",
+      "_date-tr3SgCDu.js",
+      "_Modal-DMlqcjn_.js"
+    ]
+  },
+  "resources/js/Pages/Housekeeping/ControlSheets/Index.jsx": {
+    "file": "assets/Index-DIYXCNro.js",
+    "name": "Index",
+    "src": "resources/js/Pages/Housekeeping/ControlSheets/Index.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "_jsx-runtime-B-hcVAMW.js",
+      "resources/js/app.jsx",
+      "_AppLayout-Bh-cNtJC.js",
+      "_DatePicker-CaLTI7i-.js",
+      "_date-tr3SgCDu.js",
+      "_Modal-DMlqcjn_.js"
+    ]
+  },
+  "resources/js/Pages/Housekeeping/GuestLoans/Index.jsx": {
+    "file": "assets/Index-CoGUKM2D.js",
+    "name": "Index",
+    "src": "resources/js/Pages/Housekeeping/GuestLoans/Index.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "_jsx-runtime-B-hcVAMW.js",
+      "resources/js/app.jsx",
+      "_AppLayout-Bh-cNtJC.js",
+      "_date-tr3SgCDu.js",
+      "_confirm-yeJMeXgg.js",
+      "_Modal-DMlqcjn_.js"
+    ]
+  },
+  "resources/js/Pages/Housekeeping/Laundry/Index.jsx": {
+    "file": "assets/Index-_fggsnz42.js",
+    "name": "Index",
+    "src": "resources/js/Pages/Housekeeping/Laundry/Index.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "_jsx-runtime-B-hcVAMW.js",
+      "resources/js/app.jsx",
+      "_AppLayout-Bh-cNtJC.js",
+      "_DatePicker-CaLTI7i-.js",
+      "_date-tr3SgCDu.js",
+      "_confirm-yeJMeXgg.js",
+      "_Modal-DMlqcjn_.js"
+    ]
+  },
+  "resources/js/Pages/Housekeeping/LostAndFound/Index.jsx": {
+    "file": "assets/Index-D1diQxN5.js",
+    "name": "Index",
+    "src": "resources/js/Pages/Housekeeping/LostAndFound/Index.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "_jsx-runtime-B-hcVAMW.js",
+      "resources/js/app.jsx",
+      "_AppLayout-Bh-cNtJC.js",
+      "_DatePicker-CaLTI7i-.js",
+      "_date-tr3SgCDu.js",
+      "_confirm-yeJMeXgg.js",
+      "_Modal-DMlqcjn_.js"
+    ]
+  },
+  "resources/js/Pages/Housekeeping/Pool/Index.jsx": {
+    "file": "assets/Index-BfHEen112.js",
+    "name": "Index",
+    "src": "resources/js/Pages/Housekeeping/Pool/Index.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "_jsx-runtime-B-hcVAMW.js",
+      "resources/js/app.jsx",
+      "_AppLayout-Bh-cNtJC.js",
+      "_DatePicker-CaLTI7i-.js",
+      "_date-tr3SgCDu.js",
+      "_confirm-yeJMeXgg.js",
+      "_Modal-DMlqcjn_.js"
+    ]
+  },
+  "resources/js/Pages/Housekeeping/Tasks/Index.jsx": {
+    "file": "assets/Index-CcXwgNlV.js",
+    "name": "Index",
+    "src": "resources/js/Pages/Housekeeping/Tasks/Index.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "_jsx-runtime-B-hcVAMW.js",
+      "resources/js/app.jsx",
+      "_AppLayout-Bh-cNtJC.js",
+      "_DatePicker-CaLTI7i-.js",
+      "_date-tr3SgCDu.js",
+      "_confirm-yeJMeXgg.js",
+      "_Modal-DMlqcjn_.js"
+    ]
+  },
+  "resources/js/Pages/Profile/Edit.jsx": {
+    "file": "assets/Edit-nxAFUxq1.js",
+    "name": "Edit",
+    "src": "resources/js/Pages/Profile/Edit.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "_jsx-runtime-B-hcVAMW.js",
+      "resources/js/app.jsx",
+      "_AppLayout-Bh-cNtJC.js"
+    ]
+  },
+  "resources/js/Pages/Reports/Index.jsx": {
+    "file": "assets/Index-C1ImXT0O.js",
+    "name": "Index",
+    "src": "resources/js/Pages/Reports/Index.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "_jsx-runtime-B-hcVAMW.js",
+      "resources/js/app.jsx",
+      "_AppLayout-Bh-cNtJC.js",
+      "_DatePicker-CaLTI7i-.js",
+      "_StatCard-560O_tpx.js"
+    ]
+  },
+  "resources/js/Pages/Reservations/Calendar.jsx": {
+    "file": "assets/Calendar-Di8BdZag.js",
+    "name": "Calendar",
+    "src": "resources/js/Pages/Reservations/Calendar.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "_jsx-runtime-B-hcVAMW.js",
+      "resources/js/app.jsx",
+      "_AppLayout-Bh-cNtJC.js",
+      "_DatePicker-CaLTI7i-.js"
+    ]
+  },
+  "resources/js/Pages/Reservations/Edit.jsx": {
+    "file": "assets/Edit-BD5xIi6O.js",
+    "name": "Edit",
+    "src": "resources/js/Pages/Reservations/Edit.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "_jsx-runtime-B-hcVAMW.js",
+      "resources/js/app.jsx",
+      "_AppLayout-Bh-cNtJC.js",
+      "_toast-B0xVjaV6.js",
+      "_DatePicker-CaLTI7i-.js",
+      "_date-tr3SgCDu.js"
+    ]
+  },
+  "resources/js/Pages/Reservations/Index.jsx": {
+    "file": "assets/Index-AG32AWNa.js",
+    "name": "Index",
+    "src": "resources/js/Pages/Reservations/Index.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "_jsx-runtime-B-hcVAMW.js",
+      "resources/js/app.jsx",
+      "_AppLayout-Bh-cNtJC.js",
+      "_date-tr3SgCDu.js",
+      "_confirm-yeJMeXgg.js"
+    ]
+  },
+  "resources/js/Pages/Reservations/Show.jsx": {
+    "file": "assets/Show-25bPb19Y.js",
+    "name": "Show",
+    "src": "resources/js/Pages/Reservations/Show.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "_jsx-runtime-B-hcVAMW.js",
+      "resources/js/app.jsx",
+      "_AppLayout-Bh-cNtJC.js",
+      "_date-tr3SgCDu.js",
+      "_confirm-yeJMeXgg.js",
+      "_Modal-DMlqcjn_.js"
+    ]
+  },
+  "resources/js/Pages/RoomTypes/Index.jsx": {
+    "file": "assets/Index--LYeP_04.js",
+    "name": "Index",
+    "src": "resources/js/Pages/RoomTypes/Index.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "_jsx-runtime-B-hcVAMW.js",
+      "resources/js/app.jsx",
+      "_AppLayout-Bh-cNtJC.js",
+      "_confirm-yeJMeXgg.js",
+      "_Modal-DMlqcjn_.js"
+    ]
+  },
+  "resources/js/Pages/Rooms/Index.jsx": {
+    "file": "assets/Index-C3vXv3PX.js",
+    "name": "Index",
+    "src": "resources/js/Pages/Rooms/Index.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "_jsx-runtime-B-hcVAMW.js",
+      "resources/js/app.jsx",
+      "_AppLayout-Bh-cNtJC.js",
+      "_confirm-yeJMeXgg.js",
+      "_Modal-DMlqcjn_.js"
+    ]
+  },
+  "resources/js/Pages/Settings/Index.jsx": {
+    "file": "assets/Index-DRVaCobX2.js",
+    "name": "Index",
+    "src": "resources/js/Pages/Settings/Index.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "_jsx-runtime-B-hcVAMW.js",
+      "resources/js/app.jsx",
+      "_AppLayout-Bh-cNtJC.js",
+      "_DatePicker-CaLTI7i-.js"
+    ]
+  },
+  "resources/js/Pages/Users/Create.jsx": {
+    "file": "assets/Create-BOMuzgCv.js",
+    "name": "Create",
+    "src": "resources/js/Pages/Users/Create.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "_jsx-runtime-B-hcVAMW.js",
+      "resources/js/app.jsx",
+      "_AppLayout-Bh-cNtJC.js"
+    ]
+  },
+  "resources/js/Pages/Users/Edit.jsx": {
+    "file": "assets/Edit-BQBBDqjO.js",
+    "name": "Edit",
+    "src": "resources/js/Pages/Users/Edit.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "_jsx-runtime-B-hcVAMW.js",
+      "resources/js/app.jsx",
+      "_AppLayout-Bh-cNtJC.js"
+    ]
+  },
+  "resources/js/Pages/Users/Index.jsx": {
+    "file": "assets/Index-DunlkKXJ.js",
+    "name": "Index",
+    "src": "resources/js/Pages/Users/Index.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "_jsx-runtime-B-hcVAMW.js",
+      "resources/js/app.jsx",
+      "_AppLayout-Bh-cNtJC.js",
+      "_confirm-yeJMeXgg.js"
+    ]
+  },
+  "resources/js/app.jsx": {
+    "file": "assets/app-CYIZgS0d.js",
+    "name": "app",
+    "src": "resources/js/app.jsx",
+    "isEntry": true,
+    "imports": [
+      "_jsx-runtime-B-hcVAMW.js",
+      "_client-CtwrfFp-.js"
+    ],
+    "dynamicImports": [
+      "resources/js/Pages/ActivityLog/Index.jsx",
+      "resources/js/Pages/Auth/Login.jsx",
+      "resources/js/Pages/Availability/Index.jsx",
+      "resources/js/Pages/Bookings/Checkin.jsx",
+      "resources/js/Pages/Bookings/Confirmed.jsx",
+      "resources/js/Pages/CheckIns/Create.jsx",
+      "resources/js/Pages/CheckOuts/Create.jsx",
+      "resources/js/Pages/Dashboard/Index.jsx",
+      "resources/js/Pages/Dashboard/Partials/AdminDashboard.jsx",
+      "resources/js/Pages/Dashboard/Partials/FODashboard.jsx",
+      "resources/js/Pages/Dashboard/Partials/FnBDashboard.jsx",
+      "resources/js/Pages/Dashboard/Partials/HKDashboard.jsx",
+      "resources/js/Pages/Floors/Index.jsx",
+      "resources/js/Pages/Fnb/Menu/Index.jsx",
+      "resources/js/Pages/Fnb/Orders/Create.jsx",
+      "resources/js/Pages/Fnb/Orders/Index.jsx",
+      "resources/js/Pages/Fnb/Orders/Show.jsx",
+      "resources/js/Pages/Folios/Show.jsx",
+      "resources/js/Pages/Guests/Index.jsx",
+      "resources/js/Pages/Guests/Show.jsx",
+      "resources/js/Pages/Housekeeping/Charges/Index.jsx",
+      "resources/js/Pages/Housekeeping/ControlSheets/Index.jsx",
+      "resources/js/Pages/Housekeeping/GuestLoans/Index.jsx",
+      "resources/js/Pages/Housekeeping/Laundry/Index.jsx",
+      "resources/js/Pages/Housekeeping/LostAndFound/Index.jsx",
+      "resources/js/Pages/Housekeeping/Pool/Index.jsx",
+      "resources/js/Pages/Housekeeping/Tasks/Index.jsx",
+      "resources/js/Pages/Profile/Edit.jsx",
+      "resources/js/Pages/Reports/Index.jsx",
+      "resources/js/Pages/Reservations/Calendar.jsx",
+      "resources/js/Pages/Reservations/Edit.jsx",
+      "resources/js/Pages/Reservations/Index.jsx",
+      "resources/js/Pages/Reservations/Show.jsx",
+      "resources/js/Pages/RoomTypes/Index.jsx",
+      "resources/js/Pages/Rooms/Index.jsx",
+      "resources/js/Pages/Settings/Index.jsx",
+      "resources/js/Pages/Users/Create.jsx",
+      "resources/js/Pages/Users/Edit.jsx",
+      "resources/js/Pages/Users/Index.jsx"
+    ]
+  },
+  "resources/js/booking.jsx": {
+    "file": "assets/booking-BSECvi-I.js",
+    "name": "booking",
+    "src": "resources/js/booking.jsx",
+    "isEntry": true,
+    "imports": [
+      "_jsx-runtime-B-hcVAMW.js",
+      "_client-CtwrfFp-.js",
+      "_proxy-CMUQskey.js",
+      "_id-BYh_9NqY.js"
+    ]
+  }
+}
