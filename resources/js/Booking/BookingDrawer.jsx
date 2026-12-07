@@ -13,6 +13,7 @@ import {
 import {
     buildWhatsappHref,
     calculateLocalPricing,
+    formatDateTimeId,
     formatIdr,
     formatTanggal,
 } from './formatters';
@@ -253,11 +254,11 @@ export default function BookingDrawer({
                                         </button>
                                     </div>
 
-                                    {createdReservation.expires_at_label && (
+                                    {(createdReservation.expires_at || createdReservation.expires_at_label) && (
                                         <div className="mt-4 flex flex-wrap items-center justify-between gap-2 text-xs text-[#134E3A]">
                                             <span className="inline-flex items-center gap-1.5 font-medium">
                                                 <Clock size={15} />
-                                                Batas Hold s/d {createdReservation.expires_at_label} WIB
+                                                Batas Hold s/d {createdReservation.expires_at ? formatDateTimeId(createdReservation.expires_at) : createdReservation.expires_at_label} WIB
                                             </span>
                                             {countdown && (
                                                 <span className="rounded-full bg-white px-3 py-1 font-mono font-semibold text-[#134E3A]">

@@ -10,3 +10,25 @@
 html {
     scroll-behavior: smooth;
 }
+
+.flatpickr-calendar {
+    font-family: var(--font-sans);
+    border: 1px solid #DCE3DF;
+    border-radius: 14px;
+    box-shadow: 0 18px 40px rgba(17, 24, 21, 0.12);
+}
+
+.flatpickr-day.selected,
+.flatpickr-day.selected:hover {
+    background: #134E3A;
+    border-color: #134E3A;
+}
+
+.flatpickr-day.today {
+    border-color: #134E3A;
+}
+
+.flatpickr-day:hover {
+    background: #E8F1ED;
+    border-color: #E8F1ED;
+}

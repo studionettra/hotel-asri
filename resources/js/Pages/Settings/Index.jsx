@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useForm, usePage } from '@inertiajs/react';
 import AppLayout from '@/Layouts/AppLayout';
+import { TimePicker } from '@/Components/DatePicker';
 
 const groupLabel = {
     general: 'Informasi Hotel',
@@ -85,12 +86,18 @@ export default function Index({ settings }) {
                                                     onChange={e => setValue(setting.key, e.target.value)}
                                                     disabled={!canUpdate}
                                                 />
+                                            ) : setting.key.includes('time') ? (
+                                                <TimePicker
+                                                    value={getValue(setting.key)}
+                                                    onChange={e => setValue(setting.key, e.target.value)}
+                                                    className={`form-control ${fieldError ? 'is-invalid' : ''}`}
+                                                    disabled={!canUpdate}
+                                                />
                                             ) : (
                                                 <input
                                                     type={
                                                         setting.key.includes('password') ? 'password' :
                                                         setting.key.includes('port') || setting.key.includes('rate') || setting.key.includes('days') || setting.key.includes('hours') ? 'number' :
-                                                        setting.key.includes('time') ? 'time' :
                                                         setting.key.includes('email') ? 'email' :
                                                         'text'
                                                     }

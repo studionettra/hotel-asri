@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useForm, Link, usePage } from '@inertiajs/react';
 import AppLayout from '@/Layouts/AppLayout';
 import Swal from 'sweetalert2';
-import DatePicker from '@/Components/DatePicker';
+import DatePicker, { TimePicker } from '@/Components/DatePicker';
 
 export default function Checkin({ rooms, roomConfigs, checkIn, checkOut, guests }) {
     const { auth } = usePage().props;
@@ -183,7 +183,7 @@ export default function Checkin({ rooms, roomConfigs, checkIn, checkOut, guests 
                                                     <div className="row g-3 mb-4">
                                                         <div className="col-12">
                                                             <label className="form-label fw-semibold text-muted">ARRIVAL TIME</label>
-                                                            <input type="time" className="form-control"
+                                                            <TimePicker className="form-control"
                                                                 value={data.arrival_time} onChange={e => { setData('arrival_time', e.target.value); setIsSummaryGenerated(false); }} />
                                                         </div>
                                                         <div className="col-md-6">

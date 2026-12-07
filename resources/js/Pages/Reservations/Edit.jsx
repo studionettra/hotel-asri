@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { useForm, Link } from '@inertiajs/react';
 import AppLayout from '@/Layouts/AppLayout';
 import Swal from 'sweetalert2';
-import DatePicker from '@/Components/DatePicker';
+import DatePicker, { TimePicker } from '@/Components/DatePicker';
+import { formatDateId } from '@/utils/date';
 
 function hitungMalam(checkIn, checkOut) {
     if (!checkIn || !checkOut) return 0;
@@ -14,10 +15,7 @@ function hitungMalam(checkIn, checkOut) {
 }
 
 function formatTanggal(dateStr) {
-    if (!dateStr) return '-';
-    const [y, m, d] = dateStr.split('-');
-    const months = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
-    return `${parseInt(d)} ${months[parseInt(m) - 1]} ${y}`;
+    return formatDateId(dateStr, '-');
 }
 
 function getTodayStr() {
@@ -251,9 +249,12 @@ export default function Edit({ reservation, guests, roomTypes }) {
                                     </div>
                                     <div className="col-md-4">
                                         <label className="form-label">Waktu Kedatangan</label>
-                                        <input type="time" className={`form-control${errors.arrival_time ? ' is-invalid' : ''}`}
-                                            value={data.arrival_time} onChange={e => setData('arrival_time', e.target.value)} />
-                                        {errors.arrival_time && <div className="invalid-feedback">{errors.arrival_time}</div>}
+                                        <TimePicker
+                                            value={data.arrival_time}
+                                            onChange={e => setData('arrival_time', e.target.value)}
+                                            className={`form-control${errors.arrival_time ? ' is-invalid' : ''}`}
+                                        />
+                                        {errors.arrival_time && <div className="invalid-feedback d-block">{errors.arrival_time}</div>}
                                     </div>
                                     <div className="col-md-4">
                                         <label className="form-label">Tgl Keberangkatan <span className="text-danger">*</span></label>

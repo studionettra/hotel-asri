@@ -1,5 +1,6 @@
 import { useForm, Link } from '@inertiajs/react';
 import AppLayout from '@/Layouts/AppLayout';
+import { formatDateId } from '@/utils/date';
 
 function hitungMalam(checkIn, checkOut) {
     if (!checkIn || !checkOut) return 0;
@@ -12,11 +13,7 @@ function hitungMalam(checkIn, checkOut) {
 }
 
 function formatTanggal(dateStr) {
-    if (!dateStr) return '-';
-    const s = String(dateStr).substring(0, 10);
-    const [y, m, d] = s.split('-');
-    const months = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
-    return `${parseInt(d)} ${months[parseInt(m) - 1]} ${y}`;
+    return formatDateId(dateStr);
 }
 
 export default function Create({ reservation, availableRooms, breakfastIncluded = false, extrabedPrice = 200000, breakfastPrice = 150000 }) {

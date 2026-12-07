@@ -3,6 +3,7 @@ import { Clock, MagnifyingGlass, WhatsappLogo } from '@phosphor-icons/react';
 import {
     RESERVATION_STATUS_STYLES,
     buildWhatsappHref,
+    formatDateTimeId,
     formatIdr,
     formatTanggal,
 } from './formatters';
@@ -167,11 +168,11 @@ export default function StatusLookupSection({ hotelInfo }) {
                             </div>
                         </div>
 
-                        {result.status === 'pending' && result.expires_at_label && (
+                        {result.status === 'pending' && (result.expires_at || result.expires_at_label) && (
                             <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#BDD7CA] bg-[#E8F1ED] px-4 py-3 text-xs text-[#134E3A]">
                                 <span className="inline-flex items-center gap-1.5 font-semibold">
                                     <Clock size={16} />
-                                    Hold kamar aktif hingga {result.expires_at_label} WIB
+                                    Hold kamar aktif hingga {result.expires_at ? formatDateTimeId(result.expires_at) : result.expires_at_label} WIB
                                 </span>
                                 {waHref && (
                                     <a

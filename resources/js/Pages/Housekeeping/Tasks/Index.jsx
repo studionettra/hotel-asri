@@ -3,6 +3,8 @@ import { useForm, usePage, router } from '@inertiajs/react';
 import AppLayout from '@/Layouts/AppLayout';
 import Modal from '@/Components/Modal';
 import { confirmAction } from '@/utils/confirm';
+import { DateTimePicker } from '@/Components/DatePicker';
+import { formatDateTimeId, toLocalDateTimeInput } from '@/utils/date';
 
 const statusBadge = {
     pending:     'bg-secondary-subtle text-secondary border border-secondary-subtle',
@@ -102,7 +104,7 @@ function CreateModal({ rooms, staffList, onClose }) {
                     </div>
                     <div className="col-md-6">
                         <label className="form-label">Tenggat Waktu</label>
-                        <input type="datetime-local" className="form-control"
+                        <DateTimePicker className="form-control"
                             value={data.due_at} onChange={e => setData('due_at', e.target.value)} />
                     </div>
                 </div>
@@ -126,31 +128,13 @@ function CreateModal({ rooms, staffList, onClose }) {
 function UpdateModal({ task, staffList, onClose }) {
     const { auth } = usePage().props;
 
-    const formatDateTimeLocal = (dateString) => {
-        if (!dateString) return '';
-        const date = new Date(dateString);
-        if (isNaN(date.getTime())) return '';
-        const pad = (num) => String(num).padStart(2, '0');
-        const year = date.getFullYear();
-        const month = pad(date.getMonth() + 1);
-        const day = pad(date.getDate());
-        const hours = pad(date.getHours());
-        const minutes = pad(date.getMinutes());
-        return `${year}-${month}-${day}T${hours}:${minutes}`;
-    };
-
-    // Otomatis memilih staf housekeeping yang sedang login jika belum ditugaskan
-    const loggedInUser = auth.user;
-    const isHousekeepingStaff = staffList.some(s => s.id === loggedInUser.id);
-    const defaultAssignedTo = task.assigned_to?.id ?? (isHousekeepingStaff ? loggedInUser.id : '');
-
     const { data, setData, put, processing, errors } = useForm({
         status:      task.status,
         priority:    task.priority,
         assigned_to: defaultAssignedTo,
         notes:       task.notes ?? '',
-        due_at:      formatDateTimeLocal(task.due_at),
-        completed_at: formatDateTimeLocal(task.completed_at),
+        due_at:      toLocalDateTimeInput(task.due_at),
+        completed_at: toLocalDateTimeInput(task.completed_at),
     });
 
     function submit(e) {
@@ -201,14 +185,14 @@ function UpdateModal({ task, staffList, onClose }) {
                 </div>
                 <div className="mb-3">
                     <label className="form-label">Tenggat Waktu</label>
-                    <input type="datetime-local" className={`form-control ${errors.due_at ? 'is-invalid' : ''}`}
+                    <DateTimePicker className={`form-control ${errors.due_at ? 'is-invalid' : ''}`}
                         value={data.due_at} onChange={e => setData('due_at', e.target.value)} />
                     {errors.due_at && <div className="invalid-feedback">{errors.due_at}</div>}
                 </div>
                 {data.status === 'completed' && (
                     <div className="mb-3">
                         <label className="form-label">Waktu Selesai</label>
-                        <input type="datetime-local" className={`form-control ${errors.completed_at ? 'is-invalid' : ''}`}
+                        <DateTimePicker className={`form-control ${errors.completed_at ? 'is-invalid' : ''}`}
                             value={data.completed_at} onChange={e => setData('completed_at', e.target.value)} />
                         {errors.completed_at && <div className="invalid-feedback">{errors.completed_at}</div>}
                     </div>
@@ -397,8 +381,8 @@ export default function Index({ tasks, rooms, staffList, filters }) {
                                             <span className="text-muted font-monospace">—</span>
                                         )}
                                     </td>
-                                    <td className="text-muted small">{task.due_at ? new Date(task.due_at).toLocaleString('id-ID', { dateStyle: 'short', timeStyle: 'short' }) : '—'}</td>
-                                    <td className="text-muted small">{task.completed_at ? new Date(task.completed_at).toLocaleString('id-ID', { dateStyle: 'short', timeStyle: 'short' }) : '—'}</td>
+                                    <td className="text-muted small">{task.due_at ? formatDateTimeId(task.due_at) : '—'}</td>
+                                    <td className="text-muted small">{task.completed_at ? formatDateTimeId(task.completed_at) : '—'}</td>
                                     <td className="text-end" style={{ paddingRight: '1.5rem' }}>
                                         <div className="d-inline-flex gap-1">
                                             {canUpdate && (

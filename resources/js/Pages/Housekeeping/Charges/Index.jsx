@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { usePage, useForm, router } from '@inertiajs/react';
 import AppLayout from '@/Layouts/AppLayout';
 import Modal from '@/Components/Modal';
+import { formatDateId } from '@/utils/date';
 
 function AddChargeModal({ activeRooms, onClose }) {
     const { data, setData, post, processing, errors, reset } = useForm({
@@ -99,9 +100,7 @@ export default function Index({ charges, activeRooms }) {
     const [showModal, setShowModal] = useState(false);
 
     function formatTanggal(dateStr) {
-        if (!dateStr) return '-';
-        const d = new Date(dateStr);
-        return d.toLocaleDateString('id-ID', { year: 'numeric', month: 'short', day: 'numeric' });
+        return formatDateId(dateStr);
     }
 
     return (

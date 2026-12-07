@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { useForm, usePage, router } from '@inertiajs/react';
 import AppLayout from '@/Layouts/AppLayout';
-import DatePicker from '@/Components/DatePicker';
+import DatePicker, { TimePicker } from '@/Components/DatePicker';
 import Modal from '@/Components/Modal';
+import { formatDateId, formatTime24 } from '@/utils/date';
 
 const getTodayStr = () => {
     const d = new Date();
@@ -79,9 +80,9 @@ export default function Index({ sheets, rooms }) {
                                 {sheets.data.length === 0 && <tr><td colSpan={7} className="text-center text-muted py-5 fs-6">Belum ada laporan control sheet.</td></tr>}
                                 {sheets.data.map(sheet => (
                                     <tr key={sheet.id} className="align-middle">
-                                        <td style={{ paddingLeft: '1.5rem' }}>{new Date(sheet.date).toLocaleDateString('id-ID')}</td>
+                                        <td style={{ paddingLeft: '1.5rem' }}>{formatDateId(sheet.date)}</td>
                                         <td><span className="fw-bold text-body">{sheet.room?.room_number}</span></td>
-                                        <td>{sheet.time_in ? `${sheet.time_in} - ${sheet.time_out || '?'}` : '-'}</td>
+                                        <td>{sheet.time_in ? `${formatTime24(sheet.time_in)} - ${sheet.time_out ? formatTime24(sheet.time_out) : '?'}` : '-'}</td>
                                         <td>
                                             {sheet.room_status ? <span className="badge bg-secondary-subtle text-secondary-emphasis border border-secondary-subtle px-2 py-1">{ROOM_STATUSES[sheet.room_status] || sheet.room_status}</span> : '-'}
                                         </td>
@@ -146,13 +147,13 @@ export default function Index({ sheets, rooms }) {
                             </div>
                             <div className="col-md-3">
                                 <label className="form-label">Praktek Time In</label>
-                                <input type="time" className={`form-control ${storeForm.errors.time_in ? 'is-invalid' : ''}`}
+                                <TimePicker className={`form-control ${storeForm.errors.time_in ? 'is-invalid' : ''}`}
                                     value={storeForm.data.time_in} onChange={e => storeForm.setData('time_in', e.target.value)} />
                                 {storeForm.errors.time_in && <div className="invalid-feedback">{storeForm.errors.time_in}</div>}
                             </div>
                             <div className="col-md-3">
                                 <label className="form-label">Praktek Time Out</label>
-                                <input type="time" className={`form-control ${storeForm.errors.time_out ? 'is-invalid' : ''}`}
+                                <TimePicker className={`form-control ${storeForm.errors.time_out ? 'is-invalid' : ''}`}
                                     value={storeForm.data.time_out} onChange={e => storeForm.setData('time_out', e.target.value)} />
                                 {storeForm.errors.time_out && <div className="invalid-feedback">{storeForm.errors.time_out}</div>}
                             </div>

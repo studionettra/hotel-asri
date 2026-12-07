@@ -1,5 +1,6 @@
 import React from 'react';
 import { Head, Link } from '@inertiajs/react';
+import { formatDateId } from '@/utils/date';
 
 export default function Confirmed({ booking }) {
     const handlePrint = () => {
@@ -13,8 +14,8 @@ export default function Confirmed({ booking }) {
         : [];
     
     // Aggregate dates and nights
-    const arrivalDate = firstRes ? new Date(firstRes.check_in_date).toLocaleDateString('id-ID', {day: '2-digit', month: 'long', year: 'numeric'}) : '';
-    const departureDate = firstRes ? new Date(firstRes.check_out_date).toLocaleDateString('id-ID', {day: '2-digit', month: 'long', year: 'numeric'}) : '';
+    const arrivalDate = firstRes ? formatDateId(firstRes.check_in_date, '') : '';
+    const departureDate = firstRes ? formatDateId(firstRes.check_out_date, '') : '';
     const totalNight = firstRes ? Math.round((new Date(firstRes.check_out_date) - new Date(firstRes.check_in_date)) / (1000 * 60 * 60 * 24)) : 0;
     
     // Combine room types, room numbers & adults
@@ -72,7 +73,7 @@ export default function Confirmed({ booking }) {
                             <div className="col-sm-6 text-center text-sm-end">
                                 <h4 className="fw-bold mb-1 text-uppercase tracking-wider">Reservation Confirmed</h4>
                                 <div className="text-muted">Booking Ref: <strong className="text-body">{booking.booking_code}</strong></div>
-                                <div className="text-muted small mt-1">Date: {new Date(booking.created_at).toLocaleDateString('id-ID', {day: '2-digit', month: 'long', year: 'numeric'})}</div>
+                                <div className="text-muted small mt-1">Date: {formatDateId(booking.created_at)}</div>
                             </div>
                         </div>
 

@@ -9,11 +9,27 @@ export function formatIdr(value) {
 
 export function formatTanggal(dateStr) {
     if (!dateStr) return '-';
-    const clean = String(dateStr).substring(0, 10);
-    const [y, m, d] = clean.split('-').map(Number);
-    if (!y || !m || !d) return clean;
-    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
-    return `${d} ${months[m - 1]} ${y}`;
+    const clean = String(dateStr).trim();
+    const ymdMatch = clean.match(/^(\d{4})-(\d{2})-(\d{2})/);
+    if (ymdMatch) {
+        return `${ymdMatch[3]}-${ymdMatch[2]}-${ymdMatch[1]}`;
+    }
+    const parsed = new Date(clean);
+    if (Number.isNaN(parsed.getTime())) return clean;
+    const dd = String(parsed.getDate()).padStart(2, '0');
+    const mm = String(parsed.getMonth() + 1).padStart(2, '0');
+    return `${dd}-${mm}-${parsed.getFullYear()}`;
+}
+
+export function formatDateTimeId(value) {
+    if (!value) return '-';
+    const parsed = new Date(value);
+    if (Number.isNaN(parsed.getTime())) return String(value);
+    const dd = String(parsed.getDate()).padStart(2, '0');
+    const mm = String(parsed.getMonth() + 1).padStart(2, '0');
+    const hh = String(parsed.getHours()).padStart(2, '0');
+    const min = String(parsed.getMinutes()).padStart(2, '0');
+    return `${dd}-${mm}-${parsed.getFullYear()} ${hh}:${min}`;
 }
 
 export function todayString() {

@@ -15,6 +15,7 @@ import {
     Users,
     X,
 } from '@phosphor-icons/react';
+import BookingDatePicker from './Booking/BookingDatePicker';
 import BookingDrawer from './Booking/BookingDrawer';
 import StatusLookupSection from './Booking/StatusLookupSection';
 import {
@@ -203,12 +204,11 @@ function BookingPage() {
                                         <CalendarBlank size={14} className="text-[#134E3A]" />
                                         <span>Check-In</span>
                                     </label>
-                                    <input
+                                    <BookingDatePicker
                                         id="search-checkin"
-                                        type="date"
                                         min={todayString()}
                                         value={checkIn}
-                                        onChange={(e) => handleCheckInChange(e.target.value)}
+                                        onChange={handleCheckInChange}
                                         className="w-full rounded-xl border border-[#B8C4BE] bg-[#F7F9F8] px-3 py-2 text-sm text-[#111815] focus:border-[#134E3A] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#134E3A]/20"
                                     />
                                 </div>
@@ -218,12 +218,11 @@ function BookingPage() {
                                         <CalendarBlank size={14} className="text-[#134E3A]" />
                                         <span>Check-Out</span>
                                     </label>
-                                    <input
+                                    <BookingDatePicker
                                         id="search-checkout"
-                                        type="date"
                                         min={addDaysString(checkIn, 1)}
                                         value={checkOut}
-                                        onChange={(e) => setCheckOut(e.target.value)}
+                                        onChange={setCheckOut}
                                         className="w-full rounded-xl border border-[#B8C4BE] bg-[#F7F9F8] px-3 py-2 text-sm text-[#111815] focus:border-[#134E3A] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#134E3A]/20"
                                     />
                                 </div>

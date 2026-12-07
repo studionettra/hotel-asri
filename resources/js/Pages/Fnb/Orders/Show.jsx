@@ -1,6 +1,7 @@
 import { usePage, router } from '@inertiajs/react';
 import AppLayout from '@/Layouts/AppLayout';
 import { confirmAction } from '@/utils/confirm';
+import { formatDateTimeId } from '@/utils/date';
 
 const statusBadge = {
     pending:   'bg-warning-subtle text-warning-emphasis border border-warning-subtle',
@@ -85,7 +86,7 @@ export default function Show({ order }) {
                                     </tr>
                                     <tr>
                                         <td className="text-muted">Waktu</td>
-                                        <td>{new Date(order.created_at).toLocaleString('id-ID')}</td>
+                                        <td>{formatDateTimeId(order.created_at)}</td>
                                     </tr>
                                     {order.payment_method && (
                                         <tr>

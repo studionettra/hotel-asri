@@ -2,25 +2,14 @@ import { useState } from 'react';
 import { Link, router, usePage } from '@inertiajs/react';
 import AppLayout from '@/Layouts/AppLayout';
 import { confirmAction } from '@/utils/confirm';
+import { formatDateId, formatDateTimeId } from '@/utils/date';
 
 function formatTanggal(dateStr) {
-    if (!dateStr) return '-';
-    const s = String(dateStr).substring(0, 10);
-    const [y, m, d] = s.split('-');
-    const months = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
-    return `${parseInt(d)} ${months[parseInt(m) - 1]} ${y}`;
+    return formatDateId(dateStr, '-');
 }
 
 function formatHoldExpiry(isoStr) {
-    if (!isoStr) return null;
-    const d = new Date(isoStr);
-    if (Number.isNaN(d.getTime())) return null;
-    return d.toLocaleString('id-ID', {
-        day: '2-digit',
-        month: 'short',
-        hour: '2-digit',
-        minute: '2-digit',
-    });
+    return isoStr ? formatDateTimeId(isoStr, null) : null;
 }
 
 const STATUS_COLORS = {

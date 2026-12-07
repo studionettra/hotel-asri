@@ -48,7 +48,7 @@ class PublicReservationResource extends JsonResource
             'nights'           => $nights,
             'guests'           => (int) $this->adults + (int) $this->children,
             'expires_at'       => $this->expires_at?->toIso8601String(),
-            'expires_at_label' => $this->expires_at?->timezone(config('app.timezone', 'Asia/Jakarta'))->format('d M Y, H:i'),
+            'expires_at_label' => $this->expires_at?->timezone(config('app.timezone', 'Asia/Jakarta'))->format('d-m-Y H:i'),
             'is_expired'       => $this->status === 'pending' && $this->expires_at !== null && $this->expires_at->isPast(),
             'include_extrabed' => (bool) $this->include_extrabed,
             'include_breakfast'=> (bool) $this->include_breakfast,

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useForm, router, Link } from '@inertiajs/react';
 import AppLayout from '@/Layouts/AppLayout';
 import Swal from 'sweetalert2';
+import { formatDateId } from '@/utils/date';
 
 function hitungMalam(checkIn, checkOut) {
     if (!checkIn || !checkOut) return 0;
@@ -14,11 +15,7 @@ function hitungMalam(checkIn, checkOut) {
 }
 
 function formatTanggal(dateStr) {
-    if (!dateStr) return '-';
-    const s = String(dateStr).substring(0, 10);
-    const [y, m, d] = s.split('-');
-    const months = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
-    return `${parseInt(d)} ${months[parseInt(m) - 1]} ${y}`;
+    return formatDateId(dateStr);
 }
 
 const formatRp = v => new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(v);
@@ -116,8 +113,8 @@ export default function Create({ checkin, folio }) {
     const charges = folio?.charges || [];
     
     // Aggregate dates and nights
-    const arrivalDate = reservation.check_in_date ? new Date(reservation.check_in_date).toLocaleDateString('id-ID', {day: '2-digit', month: 'long', year: 'numeric'}) : '';
-    const departureDate = reservation.check_out_date ? new Date(reservation.check_out_date).toLocaleDateString('id-ID', {day: '2-digit', month: 'long', year: 'numeric'}) : '';
+    const arrivalDate = reservation.check_in_date ? formatDateId(reservation.check_in_date, '') : '';
+    const departureDate = reservation.check_out_date ? formatDateId(reservation.check_out_date, '') : '';
     const totalNight = reservation.check_out_date ? Math.round((new Date(reservation.check_out_date) - new Date(reservation.check_in_date)) / (1000 * 60 * 60 * 24)) : 0;
     
     const roomTypes = reservation.room_type?.name || checkin.room?.room_number || '';
@@ -366,7 +363,7 @@ export default function Create({ checkin, folio }) {
                         <div className="col-sm-6 text-center text-sm-end">
                             <h4 className="fw-bold mb-1 text-uppercase tracking-wider">Guest Folio / Invoice</h4>
                             <div className="text-muted">Folio No: <strong className="text-body">{folio?.folio_number}</strong></div>
-                            <div className="text-muted small mt-1">Date: {new Date().toLocaleDateString('id-ID', {day: '2-digit', month: 'long', year: 'numeric'})}</div>
+                            <div className="text-muted small mt-1">Date: {formatDateId(new Date())}</div>
                         </div>
                     </div>
 

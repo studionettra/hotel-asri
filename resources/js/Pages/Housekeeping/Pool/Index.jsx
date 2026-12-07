@@ -2,7 +2,9 @@ import { useState } from 'react';
 import { useForm, usePage, router } from '@inertiajs/react';
 import AppLayout from '@/Layouts/AppLayout';
 import Modal from '@/Components/Modal';
+import { DateTimePicker } from '@/Components/DatePicker';
 import { confirmAction } from '@/utils/confirm';
+import { formatDateTimeId } from '@/utils/date';
 
 const statusBadge = {
     scheduled:   'bg-info-subtle text-info border border-info-subtle',
@@ -74,8 +76,10 @@ function CreateModal({ staffList, onClose }) {
                     </div>
                     <div className="col-md-4">
                         <label className="form-label">Jadwal</label>
-                        <input type="datetime-local" className="form-control"
-                            value={data.scheduled_at} onChange={e => setData('scheduled_at', e.target.value)} />
+                        <DateTimePicker
+                            value={data.scheduled_at}
+                            onChange={e => setData('scheduled_at', e.target.value)}
+                        />
                     </div>
                 </div>
                 <div className="row mb-3">
@@ -312,7 +316,7 @@ export default function Index({ logs, staffList, filters }) {
                                     <td className="text-center font-monospace">{log.ph_level ?? '—'}</td>
                                     <td className="text-center font-monospace">{log.chlorine_level ?? '—'}</td>
                                     <td className="text-center font-monospace">{log.temperature ? `${log.temperature}°C` : '—'}</td>
-                                    <td className="text-muted small">{log.scheduled_at ? new Date(log.scheduled_at).toLocaleString('id-ID', { dateStyle: 'short', timeStyle: 'short' }) : '—'}</td>
+                                    <td className="text-muted small">{formatDateTimeId(log.scheduled_at, '—')}</td>
                                     <td>{log.assigned_to?.name ?? <span className="text-muted">—</span>}</td>
                                     <td className="text-end" style={{ paddingRight: '1.5rem' }}>
                                         <div className="d-inline-flex gap-1">

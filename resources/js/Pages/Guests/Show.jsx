@@ -1,5 +1,6 @@
 import { Link } from '@inertiajs/react';
 import AppLayout from '@/Layouts/AppLayout';
+import { formatDateId } from '@/utils/date';
 
 const STATUS_COLORS = {
     pending: 'secondary', confirmed: 'primary', checked_in: 'success',
@@ -12,12 +13,7 @@ const STATUS_LABELS = {
 };
 
 function formatTanggal(dateStr) {
-    if (!dateStr) return '-';
-    const s = String(dateStr).substring(0, 10);
-    const [y, m, d] = s.split('-');
-    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
-    if (!y || !m || !d) return s;
-    return `${parseInt(d, 10)} ${months[parseInt(m, 10) - 1]} ${y}`;
+    return formatDateId(dateStr);
 }
 
 export default function Show({ guest }) {

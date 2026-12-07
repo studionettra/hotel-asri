@@ -112,7 +112,7 @@ class DashboardController extends Controller
         $trend = ['categories' => [], 'data' => []];
         for ($i = 6; $i >= 0; $i--) {
             $date = Carbon::today()->subDays($i);
-            $trend['categories'][] = $date->format('M d');
+            $trend['categories'][] = $date->format('d-m');
             $trend['data'][]       = $this->getNetPaymentForDate($date);
         }
         return $trend;
@@ -130,7 +130,7 @@ class DashboardController extends Controller
                 ->count();
 
             $rate = $totalRooms > 0 ? round(($occupied / $totalRooms) * 100, 1) : 0;
-            $trend['categories'][] = $date->format('M d');
+            $trend['categories'][] = $date->format('d-m');
             $trend['data'][]       = $rate;
         }
         return $trend;

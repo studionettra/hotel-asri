@@ -3,6 +3,7 @@ import { useForm, usePage, router } from '@inertiajs/react';
 import AppLayout from '@/Layouts/AppLayout';
 import Modal from '@/Components/Modal';
 import { confirmAction } from '@/utils/confirm';
+import { formatDateTimeId } from '@/utils/date';
 
 export default function Index({ loans, rooms, filters }) {
     const { auth } = usePage().props;
@@ -75,8 +76,8 @@ export default function Index({ loans, rooms, filters }) {
                                     <tr key={loan.id} className="align-middle">
                                         <td style={{ paddingLeft: '1.5rem' }}><span className="fw-bold text-body">{loan.room?.room_number}</span></td>
                                         <td>{loan.item_type}</td>
-                                        <td className="text-muted small">{new Date(loan.loan_date).toLocaleString('id-ID', { dateStyle: 'short', timeStyle: 'short' })}</td>
-                                        <td className="text-muted small">{loan.return_date ? new Date(loan.return_date).toLocaleString('id-ID', { dateStyle: 'short', timeStyle: 'short' }) : '-'}</td>
+                                        <td className="text-muted small">{formatDateTimeId(loan.loan_date)}</td>
+                                        <td className="text-muted small">{loan.return_date ? formatDateTimeId(loan.return_date) : '-'}</td>
                                         <td className="fw-medium">Rp {Number(loan.price).toLocaleString('id-ID')}</td>
                                         <td>
                                             <span className={`badge ${loan.status === 'borrowed' ? 'bg-warning-subtle text-warning-emphasis border border-warning-subtle' : 'bg-success-subtle text-success border border-success-subtle'} px-2 py-1`}>

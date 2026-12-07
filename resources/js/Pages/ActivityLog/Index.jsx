@@ -1,6 +1,7 @@
 import { router, usePage } from '@inertiajs/react';
 import AppLayout from '@/Layouts/AppLayout';
 import DatePicker from '@/Components/DatePicker';
+import { formatDateTimeId } from '@/utils/date';
 
 export default function Index({ logs, users, filters }) {
     function applyFilter(key, value) {
@@ -72,7 +73,7 @@ export default function Index({ logs, users, filters }) {
                             )}
                             {logs.data.map(log => (
                                 <tr key={log.id}>
-                                    <td><small>{new Date(log.created_at).toLocaleString('id-ID')}</small></td>
+                                    <td><small>{formatDateTimeId(log.created_at)}</small></td>
                                     <td>
                                         {log.causer
                                             ? <span className="badge bg-body-secondary text-body border">{log.causer.name}</span>

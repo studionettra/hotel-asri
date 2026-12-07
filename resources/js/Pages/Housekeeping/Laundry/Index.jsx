@@ -3,6 +3,8 @@ import { useForm, usePage, router } from '@inertiajs/react';
 import AppLayout from '@/Layouts/AppLayout';
 import Modal from '@/Components/Modal';
 import { confirmAction } from '@/utils/confirm';
+import { DateTimePicker } from '@/Components/DatePicker';
+import { formatDateTimeId, toLocalDateTimeInput } from '@/utils/date';
 
 const statusBadge = {
     received:   'bg-info-subtle text-info border border-info-subtle',
@@ -117,7 +119,7 @@ function CreateModal({ rooms, guests = [], onClose }) {
                 <div className="row mb-0">
                     <div className="col-md-6">
                         <label className="form-label">Estimasi Selesai</label>
-                        <input type="datetime-local" className="form-control"
+                        <DateTimePicker className="form-control"
                             value={data.estimated_ready_at} onChange={e => setData('estimated_ready_at', e.target.value)} />
                     </div>
                     <div className="col-md-6">
@@ -132,23 +134,10 @@ function CreateModal({ rooms, guests = [], onClose }) {
 }
 
 function UpdateStatusModal({ item, onClose }) {
-    const formatDateTimeLocal = (dateString) => {
-        if (!dateString) return '';
-        const date = new Date(dateString);
-        if (isNaN(date.getTime())) return '';
-        const pad = (num) => String(num).padStart(2, '0');
-        const year = date.getFullYear();
-        const month = pad(date.getMonth() + 1);
-        const day = pad(date.getDate());
-        const hours = pad(date.getHours());
-        const minutes = pad(date.getMinutes());
-        return `${year}-${month}-${day}T${hours}:${minutes}`;
-    };
-
     const { data, setData, put, processing, errors } = useForm({
         status: item.status,
         notes:  item.notes ?? '',
-        estimated_ready_at: formatDateTimeLocal(item.estimated_ready_at),
+        estimated_ready_at: toLocalDateTimeInput(item.estimated_ready_at),
     });
 
     function submit(e) {
@@ -182,7 +171,7 @@ function UpdateStatusModal({ item, onClose }) {
                 </div>
                 <div className="mb-3">
                     <label className="form-label">Estimasi Selesai / Siap</label>
-                    <input type="datetime-local" className={`form-control ${errors.estimated_ready_at ? 'is-invalid' : ''}`}
+                    <DateTimePicker className={`form-control ${errors.estimated_ready_at ? 'is-invalid' : ''}`}
                         value={data.estimated_ready_at} onChange={e => setData('estimated_ready_at', e.target.value)} />
                     {errors.estimated_ready_at && <div className="invalid-feedback">{errors.estimated_ready_at}</div>}
                 </div>
@@ -293,7 +282,7 @@ export default function Index({ items, rooms, guests = [], filters }) {
                                     <td className="text-center">{item.quantity}</td>
                                     <td className="text-end fw-medium">Rp {Number(item.total_price).toLocaleString('id-ID')}</td>
                                     <td><span className={`badge ${statusBadge[item.status]} px-2 py-1`}>{statusLabel[item.status]}</span></td>
-                                    <td className="text-muted small">{item.estimated_ready_at ? new Date(item.estimated_ready_at).toLocaleString('id-ID', { dateStyle: 'short', timeStyle: 'short' }) : '—'}</td>
+                                    <td className="text-muted small">{item.estimated_ready_at ? formatDateTimeId(item.estimated_ready_at) : '—'}</td>
                                     <td className="text-end" style={{ paddingRight: '1.5rem' }}>
                                         <div className="d-inline-flex gap-1">
                                             {canUpdate && (

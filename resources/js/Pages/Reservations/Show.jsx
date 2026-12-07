@@ -3,6 +3,7 @@ import { useForm, Link, router, usePage } from '@inertiajs/react';
 import AppLayout from '@/Layouts/AppLayout';
 import Modal from '@/Components/Modal';
 import { confirmAction } from '@/utils/confirm';
+import { formatDateId, formatDateTimeId } from '@/utils/date';
 
 const STATUS_COLORS = {
     pending: 'secondary', confirmed: 'primary', checked_in: 'success',
@@ -15,11 +16,7 @@ const STATUS_LABELS = {
 };
 
 function formatTanggal(dateStr) {
-    if (!dateStr) return '-';
-    const s = String(dateStr).substring(0, 10);
-    const [y, m, d] = s.split('-');
-    const months = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
-    return `${parseInt(d)} ${months[parseInt(m) - 1]} ${y}`;
+    return formatDateId(dateStr, '-');
 }
 
 function hitungMalam(checkIn, checkOut) {
@@ -129,7 +126,7 @@ export default function Show({ reservation, menuItems }) {
                                                 <th>Batas Hold</th>
                                                 <td>
                                                     <span className="text-warning fw-semibold">
-                                                        {new Date(reservation.expires_at).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' })}
+                                                        {formatDateTimeId(reservation.expires_at)}
                                                     </span>
                                                 </td>
                                             </tr>

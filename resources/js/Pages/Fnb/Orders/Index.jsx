@@ -3,6 +3,7 @@ import { useForm, usePage, router, Link } from '@inertiajs/react';
 import AppLayout from '@/Layouts/AppLayout';
 import Modal from '@/Components/Modal';
 import { confirmAction } from '@/utils/confirm';
+import { formatDateId } from '@/utils/date';
 
 const statusBadge = {
     pending:   'bg-warning-subtle text-warning-emphasis border border-warning-subtle',
@@ -186,7 +187,7 @@ export default function Index({ orders, filters }) {
                                         </td>
                                         <td className="text-end fw-semibold">Rp {Number(order.total).toLocaleString('id-ID')}</td>
                                         <td><span className="text-body" style={{ fontSize: '0.85rem' }}>{order.created_by?.name}</span></td>
-                                        <td><span className="text-body-secondary" style={{ fontSize: '0.85rem' }}>{new Date(order.created_at).toLocaleDateString('id-ID')}</span></td>
+                                        <td><span className="text-body-secondary" style={{ fontSize: '0.85rem' }}>{formatDateId(order.created_at)}</span></td>
                                         <td className="text-center pe-4">
                                             <div className="d-flex align-items-center justify-content-center gap-1">
                                                 <Link href={route('fnb.orders.show', order.id)} className="btn btn-icon btn-link text-info p-1 mb-0 border-0" title="Detail" aria-label={`Detail pesanan ${order.order_number}`}>

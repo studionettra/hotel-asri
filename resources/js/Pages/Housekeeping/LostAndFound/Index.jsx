@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import { useForm, usePage, router } from '@inertiajs/react';
 import AppLayout from '@/Layouts/AppLayout';
-import DatePicker from '@/Components/DatePicker';
+import DatePicker, { TimePicker } from '@/Components/DatePicker';
 import Modal from '@/Components/Modal';
 import { confirmAction } from '@/utils/confirm';
+import { formatDateId, formatTime24 } from '@/utils/date';
 
 const getTodayStr = () => {
     const d = new Date();
@@ -82,9 +83,9 @@ export default function Index({ items, rooms, filters }) {
                                 {items.data.map(item => (
                                     <tr key={item.id} className="align-middle">
                                         <td style={{ paddingLeft: '1.5rem' }}>
-                                            <span className="text-body fw-medium">{new Date(item.found_date).toLocaleDateString('id-ID')}</span>
+                                            <span className="text-body fw-medium">{formatDateId(item.found_date)}</span>
                                             <br/>
-                                            <small className="text-muted">{item.found_time}</small>
+                                            <small className="text-muted">{item.found_time ? formatTime24(item.found_time) : '-'}</small>
                                         </td>
                                         <td>
                                             <span className="fw-semibold text-body">{item.room ? `Kamar ${item.room.room_number}` : (item.location_found || 'Area Umum')}</span>
@@ -153,7 +154,7 @@ export default function Index({ items, rooms, filters }) {
                             </div>
                             <div className="col">
                                 <label className="form-label">Waktu</label>
-                                <input type="time" className={`form-control ${storeForm.errors.found_time ? 'is-invalid' : ''}`} required
+                                <TimePicker className={`form-control ${storeForm.errors.found_time ? 'is-invalid' : ''}`} required
                                     value={storeForm.data.found_time} onChange={e => storeForm.setData('found_time', e.target.value)} />
                                 {storeForm.errors.found_time && <div className="invalid-feedback">{storeForm.errors.found_time}</div>}
                             </div>
