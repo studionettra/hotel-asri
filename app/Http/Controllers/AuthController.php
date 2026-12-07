@@ -71,23 +71,30 @@ class AuthController extends Controller
         $remember = $request->boolean('remember');
 
         if (! Auth::attempt($credentials, $remember)) {
-            return back()->withErrors([
-                'username' => 'Username atau password salah.',
-            ])->onlyInput('username');
+            return back()
+                ->with('error', 'Username atau password salah.')
+                ->withErrors([
+                    'username' => 'Username atau password salah.',
+                ])
+                ->onlyInput('username');
         }
 
         if (! Auth::user()->is_active) {
             Auth::logout();
-            return back()->withErrors([
-                'username' => 'Akun Anda tidak aktif. Hubungi Administrator.',
-            ])->onlyInput('username');
+            return back()
+                ->with('error', 'Akun Anda tidak aktif. Hubungi Administrator.')
+                ->withErrors([
+                    'username' => 'Akun Anda tidak aktif. Hubungi Administrator.',
+                ])
+                ->onlyInput('username');
         }
 
         Auth::user()->update(['last_login_at' => now()]);
 
         $request->session()->regenerate();
 
-        return redirect()->intended(route('dashboard'));
+        return redirect()->intended(route('dashboard'))
+            ->with('success', 'Login berhasil, selamat datang '.Auth::user()->name.'!');
     }
 
     public function destroy(Request $request)
@@ -98,6 +105,7 @@ class AuthController extends Controller
         $request->session()->regenerateToken();
 
         Inertia::clearHistory();
+        $request->session()->flash('success', 'Anda telah logout.');
 
         return Inertia::location(route('login'));
     }

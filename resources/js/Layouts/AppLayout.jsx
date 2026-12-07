@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Head, router, usePage, Link } from '@inertiajs/react';
 import Sidebar from '@/Components/Sidebar';
-import Swal from 'sweetalert2';
+import { showFlashToast } from '@/utils/toast';
 
 export default function AppLayout({ children, title, breadcrumbs = [] }) {
     const { auth, flash } = usePage().props;
@@ -47,26 +47,7 @@ export default function AppLayout({ children, title, breadcrumbs = [] }) {
     };
 
     useEffect(() => {
-        if (flash?.success) {
-            Swal.fire({
-                icon: 'success',
-                title: 'Berhasil',
-                text: flash.success,
-                timer: 3000,
-                showConfirmButton: false,
-                toast: true,
-                position: 'top-end'
-            });
-        }
-        if (flash?.error) {
-            Swal.fire({
-                icon: 'error',
-                title: 'Gagal',
-                text: flash.error,
-                toast: true,
-                position: 'top-end'
-            });
-        }
+        showFlashToast(flash);
     }, [flash]);
 
     return (

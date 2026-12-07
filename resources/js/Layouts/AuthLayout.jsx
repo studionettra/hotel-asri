@@ -1,6 +1,14 @@
-import { Head } from '@inertiajs/react';
+import { useEffect } from 'react';
+import { Head, usePage } from '@inertiajs/react';
+import { showFlashToast } from '@/utils/toast';
 
 export default function AuthLayout({ children, title }) {
+    const { flash } = usePage().props;
+
+    useEffect(() => {
+        showFlashToast(flash);
+    }, [flash]);
+
     return (
         <>
             <Head title={title}>

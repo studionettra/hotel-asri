@@ -20,9 +20,11 @@ class EnsureUserIsActive
 
             Inertia::clearHistory();
 
-            return redirect()->route('login')->withErrors([
-                'username' => 'Akun Anda tidak aktif. Hubungi Administrator.',
-            ]);
+            return redirect()->route('login')
+                ->with('error', 'Akun Anda tidak aktif. Hubungi Administrator.')
+                ->withErrors([
+                    'username' => 'Akun Anda tidak aktif. Hubungi Administrator.',
+                ]);
         }
 
         return $next($request);

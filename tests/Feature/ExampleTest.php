@@ -4,6 +4,7 @@ test('unauthenticated user is redirected to login', function () {
     $response = $this->get('/dashboard');
 
     $response->assertRedirect(route('login'));
+    $response->assertSessionHas('warning', 'Sesi Anda telah berakhir, silakan login kembali.');
 });
 
 test('login page returns successful response at root', function () {
