@@ -90,6 +90,7 @@ function EditModal({ rt, onClose }) {
         code:         rt.code,
         name:         rt.name,
         description:  rt.description ?? '',
+        image:        rt.image ?? '',
         facilities:   rt.facilities ?? [],
         max_capacity: rt.max_capacity,
         base_price:   rt.base_price,
@@ -146,6 +147,13 @@ function EditModal({ rt, onClose }) {
                     <textarea className="form-control" rows="2"
                         value={form.data.description} onChange={e => form.setData('description', e.target.value)} />
                 </div>
+                <div className="mb-3">
+                    <label className="form-label">Path / URL Gambar</label>
+                    <input type="text" className={`form-control ${form.errors.image ? 'is-invalid' : ''}`}
+                        placeholder="/images/room-types/std.jpg"
+                        value={form.data.image} onChange={e => form.setData('image', e.target.value)} />
+                    {form.errors.image && <div className="invalid-feedback">{form.errors.image}</div>}
+                </div>
                 <div className="mb-0">
                     <label className="form-label">Fasilitas</label>
                     <FacilityInput value={form.data.facilities} onChange={v => form.setData('facilities', v)} />
@@ -163,7 +171,7 @@ export default function Index({ roomTypes }) {
     const [editTarget, setEditTarget] = useState(null);
 
     const form = useForm({
-        code: '', name: '', description: '', facilities: [],
+        code: '', name: '', description: '', image: '', facilities: [],
         max_capacity: '', base_price: '',
     });
 
@@ -238,6 +246,14 @@ export default function Index({ roomTypes }) {
                                         onChange={e => form.setData('description', e.target.value)} />
                                 </div>
                                 <div className="mb-3">
+                                    <label className="form-label">Path / URL Gambar</label>
+                                    <input type="text" className={`form-control ${form.errors.image ? 'is-invalid' : ''}`}
+                                        placeholder="/images/room-types/std.jpg"
+                                        value={form.data.image}
+                                        onChange={e => form.setData('image', e.target.value)} />
+                                    {form.errors.image && <div className="invalid-feedback">{form.errors.image}</div>}
+                                </div>
+                                <div className="mb-3">
                                     <label className="form-label">Fasilitas</label>
                                     <FacilityInput value={form.data.facilities} onChange={v => form.setData('facilities', v)} />
                                     {form.errors.facilities && <div className="text-danger small mt-1">{form.errors.facilities}</div>}
@@ -279,8 +295,20 @@ export default function Index({ roomTypes }) {
                                             <td>{i + 1}</td>
                                             <td><span className="badge bg-primary">{rt.code}</span></td>
                                             <td>
-                                                <div className="fw-semibold">{rt.name}</div>
-                                                {rt.description && <small className="text-muted">{rt.description}</small>}
+                                                <div className="d-flex align-items-center gap-2">
+                                                    {rt.image && (
+                                                        <img
+                                                            src={rt.image}
+                                                            alt={rt.name}
+                                                            className="rounded border flex-shrink-0"
+                                                            style={{ width: 52, height: 38, objectFit: 'cover' }}
+                                                        />
+                                                    )}
+                                                    <div>
+                                                        <div className="fw-semibold">{rt.name}</div>
+                                                        {rt.description && <small className="text-muted">{rt.description}</small>}
+                                                    </div>
+                                                </div>
                                             </td>
                                             <td className="text-center">
                                                 <i className="bi bi-person-fill text-muted me-1" />

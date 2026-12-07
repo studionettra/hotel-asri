@@ -89,11 +89,13 @@ export default function Index({ settings }) {
                                                 <input
                                                     type={
                                                         setting.key.includes('password') ? 'password' :
-                                                        setting.key.includes('port') || setting.key.includes('rate') || setting.key.includes('days') ? 'number' :
+                                                        setting.key.includes('port') || setting.key.includes('rate') || setting.key.includes('days') || setting.key.includes('hours') ? 'number' :
                                                         setting.key.includes('time') ? 'time' :
                                                         setting.key.includes('email') ? 'email' :
                                                         'text'
                                                     }
+                                                    min={setting.key.includes('hours') ? 1 : undefined}
+                                                    max={setting.key.includes('hours') ? 168 : undefined}
                                                     className={`form-control ${fieldError ? 'is-invalid' : ''}`}
                                                     value={getValue(setting.key)}
                                                     onChange={e => setValue(setting.key, e.target.value)}

@@ -19,7 +19,7 @@ function formatTanggal(dateStr) {
     return `${parseInt(d)} ${months[parseInt(m) - 1]} ${y}`;
 }
 
-export default function Create({ reservation, availableRooms }) {
+export default function Create({ reservation, availableRooms, breakfastIncluded = false, extrabedPrice = 200000, breakfastPrice = 150000 }) {
     const { data, setData, post, processing, errors } = useForm({
         reservation_id: reservation.id,
         room_id: '',
@@ -58,6 +58,22 @@ export default function Create({ reservation, availableRooms }) {
                                         <tr><td className="text-muted">Check-Out</td><td>{formatTanggal(reservation.check_out_date)}</td></tr>
                                         <tr><td className="text-muted">Durasi</td><td>{nights} malam</td></tr>
                                         <tr><td className="text-muted">Tamu</td><td>{reservation.adults} dewasa{reservation.children > 0 ? `, ${reservation.children} anak` : ''}</td></tr>
+                                        <tr><td className="text-muted">Channel</td><td><span className="badge bg-secondary">{reservation.channel}</span></td></tr>
+                                        {reservation.include_extrabed && (
+                                            <tr><td className="text-muted">Extra Bed</td><td>{formatRp(extrabedPrice * nights)} ({nights} mlm)</td></tr>
+                                        )}
+                                        {reservation.include_breakfast && (
+                                            <tr>
+                                                <td className="text-muted">Breakfast</td>
+                                                <td>{breakfastIncluded ? 'Sudah termasuk' : `${formatRp(breakfastPrice * nights)} (${nights} hr)`}</td>
+                                            </tr>
+                                        )}
+                                        {Number(reservation.service_charge_amount) > 0 && (
+                                            <tr><td className="text-muted">Service (10%)</td><td>{formatRp(reservation.service_charge_amount)}</td></tr>
+                                        )}
+                                        {Number(reservation.tax_amount) > 0 && (
+                                            <tr><td className="text-muted">PPN</td><td>{formatRp(reservation.tax_amount)}</td></tr>
+                                        )}
                                         <tr><td className="text-muted">Total</td><td><strong className="text-success">{formatRp(reservation.total_amount)}</strong></td></tr>
                                     </tbody>
                                 </table>

@@ -189,7 +189,7 @@ function nextDayStr(dateStr) {
     return `${next.getFullYear()}-${String(next.getMonth() + 1).padStart(2, '0')}-${String(next.getDate()).padStart(2, '0')}`;
 }
 
-export default function Index({ floors, filters, summary }) {
+export default function Index({ floors, filters, summary, unassignedByType = [] }) {
     const { errors } = usePage().props;
     const [selectedRooms, setSelectedRooms] = useState([]);
     const [checkIn, setCheckIn] = useState(filters.checkIn);
@@ -330,6 +330,17 @@ export default function Index({ floors, filters, summary }) {
                 <StatCard label="Terisi" value={summary.occupied} color="danger" icon="bi-people" />
                 <StatCard label="OOO / OOS" value={summary.ooo} color="secondary" icon="bi-tools" />
             </div>
+
+            {unassignedByType.length > 0 && (
+                <div className="alert alert-warning border-0 shadow-sm mb-4 d-flex flex-wrap align-items-center justify-content-between gap-2">
+                    <div className="small">
+                        <i className="bi bi-globe2 me-2"></i>
+                        <strong>Kuota Reservasi Menunggu Alokasi Kamar:</strong>{' '}
+                        {unassignedByType.map(item => `${item.name} (${item.count} kamar)`).join(', ')}
+                    </div>
+                    <span className="small text-body-secondary">Kuota tipe kamar tersebut otomatis terkunci pada rentang tanggal ini.</span>
+                </div>
+            )}
 
             {/* Legend */}
             <div className="card border-0 shadow-sm mb-4">

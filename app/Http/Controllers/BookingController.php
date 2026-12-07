@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Controller;
 use App\Models\Booking;
 use App\Models\CheckIn;
 use App\Models\Guest;
@@ -10,6 +11,8 @@ use App\Models\HousekeepingTask;
 use App\Models\Payment;
 use App\Models\Reservation;
 use App\Models\Room;
+use App\Models\RoomType;
+use App\Services\ReservationService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -102,6 +105,9 @@ class BookingController extends Controller
         ]);
 
         $booking = DB::transaction(function () use ($data) {
+            $service = app(ReservationService::class);
+            $service->expirePendingReservations();
+
             $nights = max(1, Carbon::parse($data['check_in'])->diffInDays(Carbon::parse($data['check_out'])));
             $totalBookingAmount = 0;
 
@@ -111,6 +117,20 @@ class BookingController extends Controller
                 ->lockForUpdate()
                 ->get()
                 ->keyBy('id');
+
+            $roomTypeIds = $lockedRooms->pluck('room_type_id')->unique()->values()->all();
+            RoomType::whereIn('id', $roomTypeIds)->lockForUpdate()->get();
+
+            $requestedPerType = $lockedRooms->groupBy('room_type_id')->map->count();
+            foreach ($requestedPerType as $typeId => $requestedCount) {
+                $availableQuota = $service->getAvailableQuotaForType((int) $typeId, $data['check_in'], $data['check_out']);
+                if ($availableQuota < $requestedCount) {
+                    $typeName = $lockedRooms->firstWhere('room_type_id', $typeId)?->roomType?->name ?? 'Tipe Kamar';
+                    throw ValidationException::withMessages([
+                        'rooms' => "Kuota {$typeName} pada tanggal tersebut tersisa {$availableQuota} kamar (sebagian dialokasikan untuk reservasi aktif/online).",
+                    ]);
+                }
+            }
 
             // Create Master Booking
             $booking = Booking::create([
@@ -141,8 +161,8 @@ class BookingController extends Controller
                     ]);
                 }
 
-                $hasOverlap = Reservation::where('room_id', $room->id)
-                    ->whereIn('status', ['confirmed', 'checked_in'])
+                $hasOverlap = Reservation::blockingQuota()
+                    ->where('room_id', $room->id)
                     ->where(function ($q) use ($data) {
                         $q->where(function ($q2) use ($data) {
                             $q2->where('check_in_date', '<', $data['check_out'])

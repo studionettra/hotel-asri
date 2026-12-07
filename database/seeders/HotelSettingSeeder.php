@@ -20,8 +20,9 @@ class HotelSettingSeeder extends Seeder
             ['key' => 'checkin_time',     'value' => '14:00',                 'group' => 'policy',  'label' => 'Waktu Check-In'],
             ['key' => 'checkout_time',    'value' => '12:00',                 'group' => 'policy',  'label' => 'Waktu Check-Out'],
             ['key' => 'tax_rate',         'value' => '11',                    'group' => 'policy',  'label' => 'Tarif PPN (%)'],
-            ['key' => 'currency',         'value' => 'IDR',                   'group' => 'policy',  'label' => 'Mata Uang'],
-            ['key' => 'cancellation_days','value' => '3',                     'group' => 'policy',  'label' => 'Batas Pembatalan (hari)'],
+            ['key' => 'currency',           'value' => 'IDR',                   'group' => 'policy',  'label' => 'Mata Uang'],
+            ['key' => 'cancellation_days',  'value' => '3',                     'group' => 'policy',  'label' => 'Batas Pembatalan (hari)'],
+            ['key' => 'booking_hold_hours', 'value' => '6',                     'group' => 'policy',  'label' => 'Batas Hold Booking Web (Jam)'],
 
             ['key' => 'smtp_host',        'value' => '',                      'group' => 'email',   'label' => 'SMTP Host'],
             ['key' => 'smtp_port',        'value' => '587',                   'group' => 'email',   'label' => 'SMTP Port'],

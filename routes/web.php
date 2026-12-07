@@ -21,6 +21,10 @@ use App\Http\Controllers\SettingsController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
 
+Route::get('/booking', fn () => view('booking'))
+    ->middleware('nocache')
+    ->name('public.booking');
+
 require __DIR__.'/auth.php';
 
 Route::middleware(['nocache', 'auth', 'active'])->group(function () {
@@ -116,6 +120,8 @@ Route::middleware(['nocache', 'auth', 'active'])->group(function () {
             ->middleware('permission:reservation.update')->name('reservations.edit');
         Route::put('/reservations/{reservation}', [ReservationController::class, 'update'])
             ->middleware('permission:reservation.update')->name('reservations.update');
+        Route::patch('/reservations/{reservation}/confirm', [ReservationController::class, 'confirm'])
+            ->middleware('permission:reservation.update')->name('reservations.confirm');
         Route::patch('/reservations/{reservation}/cancel', [ReservationController::class, 'cancel'])
             ->middleware('permission:reservation.cancel')->name('reservations.cancel');
     });

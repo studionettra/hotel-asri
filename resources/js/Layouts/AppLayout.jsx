@@ -110,6 +110,7 @@ export default function AppLayout({ children, title, breadcrumbs = [] }) {
                                                                 case 'housekeeping_task_completed': return { title: 'HK Selesai', icon: 'bi-check-all', color: 'bg-success' };
                                                                 case 'laundry_order': return { title: 'Laundry', icon: 'bi-basket', color: 'bg-warning' };
                                                                 case 'laundry_order_completed': return { title: 'Laundry Selesai', icon: 'bi-box-seam', color: 'bg-success' };
+                                                                case 'web_booking': return { title: 'Booking Web', icon: 'bi-globe2', color: 'bg-success' };
                                                                 default: return { title: 'Notification', icon: 'bi-bell', color: 'bg-secondary' };
                                                             }
                                                         };

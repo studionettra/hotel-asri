@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Spatie\Activitylog\LogOptions;
@@ -19,7 +20,9 @@ class Reservation extends Model
     protected $fillable = [
         'reservation_code', 'booking_id', 'guest_id', 'room_type_id', 'room_id',
         'check_in_date', 'check_out_date', 'adults', 'children',
-        'channel', 'status', 'special_request', 'total_amount', 'created_by',
+        'channel', 'status', 'expires_at', 'special_request',
+        'include_extrabed', 'include_breakfast', 'service_charge_amount', 'tax_amount',
+        'total_amount', 'created_by',
         'arrival_time', 'payment_method', 'deposit_box_number', 'deposit_box_issued_by', 'deposit_box_date',
     ];
 
@@ -31,10 +34,29 @@ class Reservation extends Model
     protected function casts(): array
     {
         return [
-            'check_in_date'  => 'date',
-            'check_out_date' => 'date',
-            'total_amount'   => 'decimal:2',
+            'check_in_date'         => 'date',
+            'check_out_date'        => 'date',
+            'expires_at'            => 'datetime',
+            'include_extrabed'      => 'boolean',
+            'include_breakfast'     => 'boolean',
+            'service_charge_amount' => 'decimal:2',
+            'tax_amount'            => 'decimal:2',
+            'total_amount'          => 'decimal:2',
         ];
+    }
+
+    public function scopeBlockingQuota(Builder $query): Builder
+    {
+        return $query->where(function (Builder $q) {
+            $q->whereIn('status', ['confirmed', 'checked_in'])
+              ->orWhere(function (Builder $pq) {
+                  $pq->where('status', 'pending')
+                     ->where(function (Builder $eq) {
+                         $eq->whereNull('expires_at')
+                            ->orWhere('expires_at', '>', now());
+                     });
+              });
+        });
     }
 
     public function guest()

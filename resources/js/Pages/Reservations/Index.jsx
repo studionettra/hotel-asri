@@ -11,6 +11,18 @@ function formatTanggal(dateStr) {
     return `${parseInt(d)} ${months[parseInt(m) - 1]} ${y}`;
 }
 
+function formatHoldExpiry(isoStr) {
+    if (!isoStr) return null;
+    const d = new Date(isoStr);
+    if (Number.isNaN(d.getTime())) return null;
+    return d.toLocaleString('id-ID', {
+        day: '2-digit',
+        month: 'short',
+        hour: '2-digit',
+        minute: '2-digit',
+    });
+}
+
 const STATUS_COLORS = {
     pending: 'secondary', confirmed: 'primary', checked_in: 'success',
     checked_out: 'dark', cancelled: 'danger', no_show: 'warning',
@@ -30,6 +42,19 @@ export default function Index({ reservations }) {
 
     const [search, setSearch] = useState('');
     const [filterStatus, setFilterStatus] = useState('');
+
+    async function confirm(res) {
+        const ok = await confirmAction({
+            title: 'Konfirmasi Reservasi',
+            text: `Konfirmasi reservasi ${res.reservation_code} agar siap untuk Check-In?`,
+            confirmText: 'Ya, Konfirmasi',
+            icon: 'question',
+            confirmButtonColor: '#198754',
+        });
+        if (ok) {
+            router.patch(route('reservations.confirm', res.id));
+        }
+    }
 
     async function cancel(res) {
         const ok = await confirmAction({
@@ -122,12 +147,22 @@ export default function Index({ reservations }) {
                                                 <span className={`badge ${badgeClass} px-2.5 py-1.5`} style={{ fontSize: '0.725rem' }}>
                                                     {STATUS_LABELS[r.status]}
                                                 </span>
+                                                {r.status === 'pending' && r.expires_at && (
+                                                    <div className="text-muted mt-1" style={{ fontSize: '0.7rem' }}>
+                                                        Hold s/d {formatHoldExpiry(r.expires_at)}
+                                                    </div>
+                                                )}
                                             </td>
                                             <td className="text-center pe-4">
                                                 <div className="d-flex align-items-center justify-content-center gap-1">
                                                     <Link href={route('reservations.show', r.id)} className="btn btn-icon btn-link text-info p-1 mb-0 border-0" title="Detail" aria-label={`Detail reservasi ${r.reservation_code}`}>
                                                         <i className="bi bi-eye fs-6"></i>
                                                     </Link>
+                                                    {r.status === 'pending' && canUpdate && (
+                                                        <button className="btn btn-icon btn-link text-success p-1 mb-0 border-0" onClick={() => confirm(r)} title="Konfirmasi" aria-label={`Konfirmasi reservasi ${r.reservation_code}`}>
+                                                            <i className="bi bi-check-circle fs-6"></i>
+                                                        </button>
+                                                    )}
                                                     {['pending', 'confirmed'].includes(r.status) && (
                                                         <>
                                                             {canUpdate && (

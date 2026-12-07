@@ -1,7 +1,8 @@
 import { useState } from 'react';
-import { useForm, Link } from '@inertiajs/react';
+import { useForm, Link, router, usePage } from '@inertiajs/react';
 import AppLayout from '@/Layouts/AppLayout';
 import Modal from '@/Components/Modal';
+import { confirmAction } from '@/utils/confirm';
 
 const STATUS_COLORS = {
     pending: 'secondary', confirmed: 'primary', checked_in: 'success',
@@ -34,8 +35,23 @@ function hitungMalam(checkIn, checkOut) {
 }
 
 export default function Show({ reservation, menuItems }) {
+    const { auth } = usePage().props;
+    const canUpdate = auth?.permissions?.includes('reservation.update');
     const formatRp = v => new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(v);
     const nights = hitungMalam(reservation.check_in_date, reservation.check_out_date);
+
+    const handleConfirm = async () => {
+        const ok = await confirmAction({
+            title: 'Konfirmasi Reservasi',
+            text: `Konfirmasi reservasi ${reservation.reservation_code} agar siap untuk Check-In?`,
+            confirmText: 'Ya, Konfirmasi',
+            icon: 'question',
+            confirmButtonColor: '#198754',
+        });
+        if (ok) {
+            router.patch(route('reservations.confirm', reservation.id));
+        }
+    };
 
     // Form F&B
     const { data: fnbData, setData: setFnbData, post: postFnb, processing: fnbProcessing, reset: fnbReset, errors: fnbErrors } = useForm({
@@ -108,6 +124,31 @@ export default function Show({ reservation, menuItems }) {
                                         <tr><th>Dewasa</th><td>{reservation.adults}</td></tr>
                                         <tr><th>Anak-anak</th><td>{reservation.children}</td></tr>
                                         <tr><th>Channel</th><td>{reservation.channel}</td></tr>
+                                        {reservation.status === 'pending' && reservation.expires_at && (
+                                            <tr>
+                                                <th>Batas Hold</th>
+                                                <td>
+                                                    <span className="text-warning fw-semibold">
+                                                        {new Date(reservation.expires_at).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' })}
+                                                    </span>
+                                                </td>
+                                            </tr>
+                                        )}
+                                        {(reservation.include_extrabed || reservation.include_breakfast) && (
+                                            <tr>
+                                                <th>Tambahan</th>
+                                                <td>
+                                                    {reservation.include_extrabed && <span className="badge bg-info me-1">Extra Bed</span>}
+                                                    {reservation.include_breakfast && <span className="badge bg-success">Breakfast</span>}
+                                                </td>
+                                            </tr>
+                                        )}
+                                        {Number(reservation.service_charge_amount) > 0 && (
+                                            <tr><th>Service Charge (10%)</th><td>{formatRp(reservation.service_charge_amount)}</td></tr>
+                                        )}
+                                        {Number(reservation.tax_amount) > 0 && (
+                                            <tr><th>PPN</th><td>{formatRp(reservation.tax_amount)}</td></tr>
+                                        )}
                                         <tr><th>Total</th><td><strong>{formatRp(reservation.total_amount)}</strong></td></tr>
                                         <tr><th>Dibuat oleh</th><td>{reservation.created_by?.name ?? '-'}</td></tr>
                                         <tr><th>Permintaan Khusus</th><td>{reservation.special_request || '-'}</td></tr>
@@ -121,6 +162,11 @@ export default function Show({ reservation, menuItems }) {
                     <div className="card">
                         <div className="card-header"><h4 className="card-title">Aksi</h4></div>
                         <div className="card-body d-flex flex-column gap-2">
+                            {reservation.status === 'pending' && canUpdate && (
+                                <button type="button" onClick={handleConfirm} className="btn btn-primary">
+                                    <i className="bi bi-check-circle me-2"></i>Konfirmasi Reservasi
+                                </button>
+                            )}
                             {['pending', 'confirmed'].includes(reservation.status) && (
                                 <Link href={route('reservations.edit', reservation.id)} className="btn btn-warning">
                                     <i className="bi bi-pencil me-2"></i>Edit Reservasi

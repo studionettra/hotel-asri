@@ -20,6 +20,7 @@ class StoreRoomTypeRequest extends FormRequest
             'code'         => ['required', 'string', 'max:10', Rule::unique('room_types', 'code')->ignore($id)],
             'name'         => ['required', 'string', 'max:100'],
             'description'  => ['nullable', 'string'],
+            'image'        => ['nullable', 'string', 'max:255'],
             'facilities'   => ['nullable', 'array'],
             'facilities.*' => ['string', 'max:100'],
             'max_capacity' => ['required', 'integer', 'min:1'],

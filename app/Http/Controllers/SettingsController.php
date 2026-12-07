@@ -24,6 +24,17 @@ class SettingsController extends Controller
             'settings.*.value' => ['nullable', 'string'],
         ]);
 
+        foreach ($validated['settings'] as $index => $item) {
+            if ($item['key'] === 'booking_hold_hours') {
+                $val = $item['value'] ?? '';
+                if (! ctype_digit((string) $val) || (int) $val < 1 || (int) $val > 168) {
+                    return back()->withErrors([
+                        "settings.{$index}.value" => 'Batas hold booking harus berupa angka antara 1 sampai 168 jam.',
+                    ]);
+                }
+            }
+        }
+
         DB::transaction(function () use ($validated) {
             foreach ($validated['settings'] as $item) {
                 HotelSetting::set($item['key'], $item['value'] ?? '');
